@@ -110,7 +110,8 @@ function reparto(cfg, r) {
         tal: T ? t : '',
         libre: cfg.talentos && !T && c.libre ? c.libre.n : '',
         cat: T ? T.tipo : cfg.talentos && c.libre ? c.libre.cat : '',
-        pers: Contenido.caracteres[c.pers] ? c.pers : 'optimista'
+        pers: Contenido.caracteres[c.pers] ? c.pers : 'optimista',
+        marcas: []
       };
     for (const k of usa) o[k] = r.de(RASGOS[k].v);
     o.apt = reparteAptitudes(c.apt, r);
@@ -129,6 +130,7 @@ function* partida(cfg) {
     yield* J.abreCapitulo(hoy);
     yield* J.anunciaMotivo(hoy);
     yield* J.planeaCrimen(hoy);
+    yield* J.senales(hoy);
     yield* J.hallazgo(hoy);
     yield* J.investiga(hoy);
     yield* J.debate(hoy);

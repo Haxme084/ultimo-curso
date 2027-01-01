@@ -49,6 +49,7 @@ Motor.parte(J => {
       estado: J.clase.map(c => (c.fin ? c.fin[0] : '')),
       rel: J.copiaRelaciones(),
       mut: J.cambios,
+      pro: J.prota ? J.prota.id : undefined,
       ...o,
       who: (o.who || []).map(c => c.id)
     };
@@ -63,6 +64,6 @@ Motor.parte(J => {
   J.ordena = k => J.sinRepetir([...J.director[{ c: 'cuerpo', j: 'juicio', v: 'votar' }[k]], ...Contenido.directorGeneral[k]]);
   J.anteMuerte = c => J.sinRepetir(J.caracter(c).anteMuerte);
   J.apuntaCambio = c => {
-    J.cambios = { ...J.cambios, [c.id]: { tal: c.tal, libre: c.libre, cat: c.cat, pers: c.pers } };
+    J.cambios = { ...J.cambios, [c.id]: { tal: c.tal, libre: c.libre, cat: c.cat, pers: c.pers, marcas: c.marcas } };
   };
 });

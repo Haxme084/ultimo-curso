@@ -30,52 +30,40 @@ Motor.parte(J => {
         );
     const fu = l.filter(x => ['pareja', 'familia'].includes(x[1])),
       ot = l.filter(x => !fu.includes(x));
-    let ya = 0;
     for (const [c, t] of [
       ...fu,
       ...(tipo === 'hallazgo'
         ? [ot.find(x => x[1] === 'amigo'), ot.find(x => ['ex', 'rival', 'enemigo'].includes(x[1]))]
         : [ot[0]]
       ).filter(Boolean)
-    ].slice(0, 3)) {
-      if (tipo === 'inocente' && ['enemigo', 'rival'].includes(t)) continue;
+    ].slice(0, J.grano || tipo === 'culpable' ? 1 : 2)) {
+      if (tipo !== 'hallazgo' && ['enemigo', 'rival'].includes(t)) continue;
       const B =
         tipo === 'inocente'
           ? Contenido.llantoInocente
           : tipo === 'culpable'
             ? Contenido.llantoCulpable[t] || Contenido.llantoCulpable.enemigo
             : Contenido.llantoVictima[t];
+      const rec = tipo === 'hallazgo' && t !== 'pareja' && J.recuerdoComun(c, v, t === 'enemigo' || t === 'rival' ? -1 : 1);
+      if (['pareja', 'familia'].includes(t)) J.ponMarca(c, 'luz', v);
       c.lloro = J.capitulo;
-      ya++;
       if (fu.some(x => x[0] === c) || t === 'amigo') (c.penas ||= []).push({ v, t, cap: J.capitulo });
+      // Si compartían un recuerdo, sale el recuerdo. Si no, cada amistad reacciona según su carácter.
+      const mal = t === 'enemigo' || t === 'rival',
+        suya = tipo === 'hallazgo' && t === 'amigo' && !rec && J.azar.si(0.6) && J.anteMuerte(c),
+        texto = rec
+          ? J.sinRepetir(Contenido.llantoConRecuerdo[mal ? 'mal' : 'bien'])
+          : suya
+            ? suya[0] === '«'
+              ? `{A}: ${suya}`
+              : `{A} ${baja1(suya)}`
+            : J.sinRepetir(B);
       yield J.lamina(
         'escena',
         tipo === 'culpable' ? 'negro' : 'papel',
         J.sinRepetir(Contenido.titulosDuelo[t]),
-        J.rellena(J.sinRepetir(B), { A: c, V: v, F: c }),
+        J.rellena(texto, { A: c, V: v, F: c, K: c, t: rec || '' }),
         { who: [c, v], duelo: 1, rel2: ['enemigo', 'rival'].includes(t) ? 0 : 1 }
-      );
-    }
-    const am = ot
-      .filter(x => x[1] === 'amigo')
-      .slice(tipo === 'hallazgo' ? 1 : 3, 4)
-      .map(x => x[0]);
-    if (tipo === 'hallazgo' && am.length) {
-      ya++;
-      yield J.conversacion(
-        'papel',
-        J.azar.de(['En el pasillo', 'Nadie vuelve a su cuarto', 'Lo que dicen los demás', 'Después del aviso']),
-        am.map(c => [c, J.rellena(J.anteMuerte(c), { A: c, V: v, K: c })])
-      );
-    }
-    if (!ya && tipo === 'hallazgo') {
-      const c = J.azar.de(J.vivos());
-      yield J.lamina(
-        'escena',
-        'papel',
-        J.sinRepetir(Contenido.titulosDuelo.nadie),
-        J.rellena(J.sinRepetir(Contenido.llantoVictima.nadie), { A: c, V: v }),
-        { who: [c, v], duelo: 1 }
       );
     }
   }
@@ -87,7 +75,7 @@ Motor.parte(J => {
       .sort((a, b) => (a[1].t === 'amigo') - (b[1].t === 'amigo'));
     let k = 0;
     for (const [c, p] of l) {
-      if (k >= 2 || (k && p.t === 'amigo')) break;
+      if (k || (J.grano && p.t === 'amigo')) break;
       k++;
       const B = J.amigos(c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(z => z !== c));
       J.sumaAfinidad(c, B, 0.5);
@@ -105,14 +93,13 @@ Motor.parte(J => {
     }
   }
   // Lo que había debajo de cada relación: sale cuando se completa o cuando ya es tarde
-  const debajo = [];
   function* destapaLazos(muertos) {
     const l = [];
     for (const x of J.arcos)
       if (x.i && !x.visto) {
         const t = x.a.fondo,
           m = [x.A, x.B].some(c => muertos.includes(c));
-        if (m || (!muertos.length && x.i >= x.a.pasos.length)) l.push([x, x.A, x.B, t, m, x.a.nombre]);
+        if (x.i > 1 && (m || (!muertos.length && x.i >= x.a.pasos.length))) l.push([x, x.A, x.B, t, m, x.a.nombre]);
       }
     for (const z of J.previas) {
       const [a, b, d] = z,
@@ -120,7 +107,7 @@ Motor.parte(J => {
       if (!z.visto && d.fondo && (m || (!muertos.length && J.capitulo > 1 && !a.fin && !b.fin && J.azar.si(0.5))))
         l.push([z, a, b, d.fondo, m, d.que]);
     }
-    for (const [x, a, b, t, m] of J.azar.mez(l).slice(0, muertos.length ? 2 : 1)) {
+    for (const [x, a, b, t, m] of J.azar.mez(l).slice(0, 1)) {
       x.visto = 1;
       if (!m) J.sumaAfinidad(a, b, 2, 'lo que se contaron por fin');
       yield J.lamina(
@@ -170,7 +157,7 @@ Motor.parte(J => {
   }
 
   // ---------- El derrumbe: conversación construida con las relaciones de la partida
-  function* derrumbe(K, Vs, C, l) {
+  function* derrumbe(K, Vs, C, l, sen) {
     const V = Vs[0],
       m = { K, V },
       llo = K.lloro === J.capitulo,
@@ -192,10 +179,9 @@ Motor.parte(J => {
           1.5
         )[0] || (amV && J.afinidad(amV, K) >= 1.5 ? amV : null),
       en = J.enemigos(K, l).filter(c => c !== amV)[0],
-      tp = J.recuerdoComun(K, V, 1),
-      tn = J.recuerdoComun(K, V, -1),
+      tp = J.azar.si(0.35) && J.recuerdoComun(K, V, 1),
+      tn = J.azar.si(0.5) && J.recuerdoComun(K, V, -1),
       rv = amV && J.recuerdoComun(amV, V, 1),
-      ek = J.relacion(K, V).est,
       l1 = [[K, J.rellena(J.sinRepetir(J.caracter(K).derrumbe), { K })]];
     if (amV)
       l1.push([
@@ -215,13 +201,7 @@ Motor.parte(J => {
       ]);
     else {
       const x = J.azar.de(l);
-      l1.push([
-        x,
-        J.azar.de([
-          `«Nadie de aquí conocía bien a ${J.nombre(V)}. Y ahora ya es tarde».`,
-          `«Me sentaba a su lado y no sé ni de dónde era. ¿Tú lo sabías?».`
-        ])
-      ]);
+      l1.push([x, J.rellena(J.sinRepetir(Contenido.nadieLoConocia), { V })]);
     }
     l1.push([
       K,
@@ -235,9 +215,7 @@ Motor.parte(J => {
               `«Nunca le perdoné ${tn}. Y no era para tanto. Eso es lo peor: que no era para tanto».`,
               `«Todo empezó con ${tn}. ¿Os dais cuenta? Con ${tn}».`
             ])
-          : ek
-            ? `«No tenéis ni idea de lo que había entre ${J.nombre(V)} y yo».`
-            : `«Casi ni hablábamos. No sé ni qué desayunaba. No dejo de pensar en eso».`
+          : J.rellena(J.sinRepetir(Contenido.senales[sen.t].confiesa), { K, V, X: sen.X || sen.C || V })
     ]);
     if (llo) {
       const x = amV || J.azar.de(l);
@@ -259,8 +237,10 @@ Motor.parte(J => {
           ])
         ];
     }
+    if (J.grano && l1.length > 2) l1.length = 3;
     yield J.conversacion('negro', J.azar.de(['El derrumbe', 'Se acabó fingir', 'Habla por fin', 'Lo que queda debajo']), l1);
     const l2 = [];
+    if (J.grano && !(amK && J.relacion(amK, K).p) && !C) return;
     if (C)
       l2.push(
         [

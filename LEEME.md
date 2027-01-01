@@ -16,6 +16,7 @@ Cambia un texto, guarda y recarga la página.
 | Armas y formas de matar | `contenido/asesinatos.js` |
 | Textos de pistas y coartadas | `contenido/investigacion.js` |
 | Discusiones de los juicios | `contenido/juicios.js` |
+| Decisiones, marcas, señales antes del crimen y protagonista | `contenido/decisiones.js` |
 | Directores | `contenido/directores.js` (dibujo en `visual/3-directores.js`) |
 | Giros, topos, planes de partida, trama | `contenido/giros.js` |
 | Datos de la ficha (mano, calzado, colonia...) | `contenido/rasgos.js` |
@@ -38,10 +39,11 @@ Cada archivo de `contenido/` empieza explicando sus campos.
 **Una escena de vida diaria.** En `contenido/vida.js`, dentro de `Contenido.diario`:
 
 ```js
-['{A} le esconde las gafas a {B}. {B} las lleva puestas.', -1, 'lo de las gafas'],
+['{A} le esconde las gafas a {B}. {B} las lleva puestas.', -2, 'lo de las gafas'],
 ```
 
 Es el texto, cuánto sube o baja la relación y cómo se recuerda después en el juicio.
+En «Al grano» solo salen las que mueven la relación 2 puntos o más.
 
 **Un carácter.** En `contenido/caracteres.js`, copia un bloque entero, cámbiale el identificador y los textos.
 Aparece solo en el selector.
@@ -56,6 +58,14 @@ Aparece solo en el selector.
   caso: 'De la D a la F'
 },
 ```
+
+**Una señal antes del crimen.** En `contenido/decisiones.js`, dentro de `Contenido.senales`, añade una frase a `ve`:
+
+```js
+ve: ['Le ha cambiado a {V} la sal por azúcar. Dos veces.', ...],
+```
+
+`ve` es lo que se ve esa tarde, `dice` lo que contesta en el juicio y `confiesa` lo que suelta si era quien mató.
 
 **Un archivo nuevo.** Añádelo también a la lista de `<script>` del final de `index.html`.
 

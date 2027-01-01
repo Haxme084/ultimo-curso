@@ -7,26 +7,14 @@ Motor.parte(J => {
     J.capitulo++;
     J.tituloCapitulo = CAP_T[J.capitulo - 1];
     yield J.lamina('titulo', 'dia', 'Capítulo ' + J.capitulo, J.tituloCapitulo, { grande: 1 });
-    if (J.capitulo > 1 && J.zonas.length) {
-      const z = J.zonas.shift();
-      J.zonasAbiertas.push(z);
-      if (J.azar.si(0.5)) {
-        const x = J.azar.mez(J.vivos()).slice(0, 2);
-        yield J.lamina(
-          'escena',
-          'dia',
-          'Se abre una zona nueva',
-          `Ya se puede entrar en ${z[0]}: ${z[1]}. ${J.nombre(x[0])} y ${J.nombre(x[1])} van a cotillear.`,
-          { who: x }
-        );
-      }
-    }
+    J.apuntaInicio();
+    if (J.capitulo > 1 && J.zonas.length) J.zonasAbiertas.push(J.zonas.shift());
     yield* J.luto();
     yield* J.vidaDiaria();
-    yield* J.destapaLazos([]);
+    if (!J.grano) yield* J.destapaLazos([]);
     yield* J.giros();
     yield* J.muertoImportante();
-    if (J.papeles.length) {
+    if (J.papeles.length && (!J.grano || J.capitulo % 2)) {
       const x = J.papeles.shift();
       yield J.lamina('archivo', 'papel', x[0], x[1], { who: [J.azar.de(J.vivos())], lore: 1 });
     }
@@ -40,12 +28,15 @@ Motor.parte(J => {
             [b, q[0]],
             [t.c, q[1]]
           ]);
-        } else if (!t.ind) {
+        } else if (!t.ind && !J.grano) {
           t.ind = 1;
           yield J.lamina('escena', 'papel', 'Alguien se va de la lengua', J.rellena(t.k.indicio, { T: t.c }), { campano: 1 });
         }
       }
-    if (J.suceso && J.suceso !== 'matanza' && J.capitulo === J.capituloSuceso && J.vivos().length >= 8) yield* J.suceso2();
+    if (J.suceso && J.suceso !== 'matanza' && J.capitulo === J.capituloSuceso && J.vivos().length >= 8) {
+      yield* J.suceso2();
+      yield* J.relevo();
+    }
   };
 
   J.anunciaMotivo = function* (hoy) {

@@ -105,7 +105,6 @@ Motor.parte(J => {
       J.muere(a, 'normas');
       J.otrasMuertes.push({ id: a.id, cap: J.capitulo, t: 'Lideró el motín contra el director' });
       yield J.lamina('castigo', 'negro', cs[0], cs[1], { who: [a] });
-      yield J.apagaLuz(a);
       yield* J.reacciona(a, 'otro');
       J.sumaAfinidad(b, c, 2, 'el motín');
     }
@@ -135,8 +134,8 @@ Motor.parte(J => {
       J.muere(a, 'sacrificio');
       J.otrasMuertes.push({ id: a.id, cap: J.capitulo, t: `Dio su antídoto a ${b.name}` });
       b.debe = a;
+      J.ponMarca(b, 'deuda', a);
       J.sumaAfinidad(a, b, 4, 'el último vaso');
-      yield J.apagaLuz(a);
       yield* J.reacciona(a, 'otro');
     }
   }

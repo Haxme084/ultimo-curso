@@ -41,6 +41,13 @@ C.girosCaracter.forEach(
   g => C.caracteres[g[1]]?.alCambiar || falla(`Carácter ${g[1]}: falta «alCambiar», porque hay un giro que lleva a él`)
 );
 
+for (const [k, d] of Object.entries(C.decisiones)) {
+  tiene('Decisión ' + k, d, 'titulo', 'pregunta', 'opciones');
+  if (d.opciones?.length !== 2) falla(`Decisión ${k}: necesita dos opciones`);
+}
+for (const [k, x] of Object.entries(C.senales)) tiene('Señal ' + k, x, 'porque', 've', 'dice', 'confiesa');
+C.pistasFalsas.forEach(x => x.length === 4 || falla(`Pista falsa «${x[0]}»: falta la respuesta`));
+
 // --- Partidas completas: sin errores, sin huecos por rellenar y siempre con un único culpable posible
 const total = +process.argv[2] || 1000,
   tal = Object.keys(C.talentos),
@@ -48,6 +55,7 @@ const total = +process.argv[2] || 1000,
   gui = Object.keys(C.guiones),
   dir = ['azar', ...Object.keys(C.directores)];
 const cuenta = {},
+  decisiones = {},
   apt = {};
 let casos = 0,
   resueltos = 0;
@@ -74,24 +82,34 @@ for (let s = 1; s <= total && fallos.length < 40; s++) {
     clase: ['facil', 'tensa', 'caos'][s % 3],
     fallo: s % 5 === 1 ? 'muere' : 'sigue',
     guion: gui[s % gui.length],
-    director: dir[s % dir.length]
+    director: dir[s % dir.length],
+    ritmo: s % 2 ? 'grano' : 'completo',
+    papel: s % 7 < 2 ? 'mira' : 'decide',
+    prota: s % 3 ? 'azar' : '0'
   };
   try {
     let pistas = [];
     const g = partida(cfg);
-    for (let x = g.next(); !x.done; x = g.next(null)) {
-      const e = x.value,
-        t = JSON.stringify([
-          e.title,
-          e.text,
-          e.lista,
-          e.filas,
-          e.lineas,
-          e.items,
-          e.rows,
-          e.cifra,
-          e.res && [e.res.verdad, e.res.hist, e.res.otras]
-        ]);
+    let resp;
+    for (let x = g.next(); !x.done; x = g.next(resp)) {
+      const e = x.value;
+      // responde de todas las formas: bien con y sin motivo, mal y «que decida la clase»
+      resp = e.t === 'decide' ? s % 2 : e.t === 'acusa' ? [null, e.sol, [e.sol, s % 4], e.cand[0]][(s + casos) % 4] : undefined;
+      if (e.t === 'decide') decisiones[e.title] = (decisiones[e.title] || 0) + 1;
+      if (e.t === 'acusa' && e.caso && e.porques && new Set(e.porques).size !== 4) falla('Los motivos al acusar se repiten');
+      const t = JSON.stringify([
+        e.title,
+        e.text,
+        e.lista,
+        e.filas,
+        e.lineas,
+        e.items,
+        e.ops,
+        e.filasP,
+        e.rows,
+        e.cifra,
+        e.res && [e.res.verdad, e.res.hist, e.res.otras]
+      ]);
       const m = t.match(/undefined|NaN|\{[^}"]{0,20}[|:A-Za-z]|\sde el |\sa el /);
       if (m) falla(`Texto raro («${m[0]}») en «${e.title}»: ${e.text.slice(0, 140)}`);
       if (/^Capítulo \d/.test(e.title)) pistas = [];
@@ -114,7 +132,7 @@ console.log(
   `${Object.keys(C.caracteres).length} caracteres, ${tal.length} talentos, ${Object.keys(C.aptitudes).length} aptitudes, ${C.motivos.length} motivos, ${C.metodos.length} asesinatos.`
 );
 console.log(`${total} partidas, ${casos} juicios, ${resueltos} resueltos.`);
-if (process.argv[3]) console.log(cuenta, apt);
+if (process.argv[3]) console.log(cuenta, apt, decisiones);
 if (fallos.length) {
   console.log('\nHay cosas que arreglar:\n- ' + fallos.join('\n- '));
   process.exit(1);

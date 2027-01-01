@@ -993,3 +993,75 @@ body.jg {
     padding-inline: 8px;
   }
 }
+#ops {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#ops[hidden] {
+  display: none;
+}
+#ops button,
+#pq button {
+  min-height: 56px;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--laton);
+  color: var(--tinta);
+  border-color: var(--laton);
+}
+#pq {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+#pq[hidden] {
+  display: none;
+}
+#pq button {
+  border-color: var(--tinta);
+  text-align: left;
+}
+#juego #ops button:hover,
+#juego #pq button:hover {
+  background: #fff1dc;
+  color: var(--tinta);
+}
+#pq .otra {
+  background: none;
+  text-align: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+#cuB {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #0f7072;
+  color: #fff;
+  font-weight: 700;
+}
+#cuB[hidden] {
+  display: none;
+}
+#luz .pro {
+  outline: 3px solid var(--laton);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+@media (max-width: 700px) {
+  #ctl:has(#ops:not([hidden])) #bSig {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  #ctl:has(#ops:not([hidden])) #bAtr {
+    min-height: 44px;
+  }
+  #ctl #ops button {
+    font-size: 15px;
+    padding: 6px 8px;
+  }
+}
+#pi .vi {
+  list-style: square;
+}

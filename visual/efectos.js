@@ -256,6 +256,17 @@ const Efectos = (() => {
           clase('zoom');
           cont = sube('ascua', ['#ffbf1f'], 9, [3, 7]);
         },
+        decide() {
+          clase('zoom');
+          cont = sube('mota', ['#ffbf1f', '#fff1dc'], 9, [4, 9]);
+        },
+        tarde() {
+          luz('#1b0f12', 0.6, 0.4);
+          cont = sube('mota', ['#ff9d5c', '#ffe9a8'], 12, [4, 9]);
+        },
+        parte() {
+          clase('cae');
+        },
         caso() {
           clase('golpe', 380);
         },

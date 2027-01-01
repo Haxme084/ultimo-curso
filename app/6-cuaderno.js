@@ -53,6 +53,7 @@ function dibujaHistoria() {
         /^Ya se conocían|Había un topo|Un secreto póstumo|Falta un cuerpo|Un cajón|Un caso cerrado|Confesión en/.test(x.title) ||
         x.eco ||
         x.fondo ||
+        x.prota ||
         x.t === 'curios' ||
         x.t === 'caso'
     );
@@ -76,9 +77,11 @@ function dibujaCuaderno(e, espera) {
   const R = estado.run,
     final = e.cap && laminas.some((x, i) => i <= R.i && x.title === 'Capítulo final'),
     vis = laminas.slice(0, R.i + 1);
-  const caso = vis.filter(x => x.cap === e.cap && x.pista),
+  const caso = vis.filter(x => x.cap === e.cap && (x.pista || x.t === 'tarde')),
     negras = vis.filter(x => x.cerebro && x.t === 'pista');
   $('cu').classList.toggle('ac', espera);
+  $('pq').hidden = true;
+  $('pi').hidden = $('fi').hidden = false;
   $('cuT').textContent = espera ? 'Te toca acusar' : 'Cuaderno';
   $('cuI').textContent = espera
     ? 'Compara las pistas con cada ficha: número de lista, carácter y costumbres también cuentan. Las coartadas y los registros son ciertos; los objetos olvidados y los rumores pueden ser una trampa.'
@@ -86,7 +89,10 @@ function dibujaCuaderno(e, espera) {
       ? 'Tacha a quien no encaje con las pistas.'
       : 'Aquí se apuntan las pistas y las fichas de quienes siguen con vida.';
   $('pi').replaceChildren(
-    ...(final ? [] : caso).map(x =>
+    ...(final ? [] : caso.filter(x => x.t === 'tarde')).flatMap(x =>
+      x.rows.map(([i, t]) => crea('li', { className: 'vi', textContent: `Esa tarde, ${clase[i].name}: ${limpio(t)}` }))
+    ),
+    ...(final ? [] : caso.filter(x => x.t !== 'tarde')).map(x =>
       crea('li', {
         textContent: x.lineas
           ? `${limpio(x.text)} ${x.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')}`
@@ -101,7 +107,29 @@ function dibujaCuaderno(e, espera) {
     )
   );
   const t = (R.tach[e.cap] ||= []),
+    sol = [...vis].reverse().find(x => x.cap === e.cap && x.sol !== undefined)?.sol,
     ids = espera ? e.cand : clase.filter(p => !e.estado[p.id]).map(p => p.id);
+  // Como en los buenos juegos de detectives: solo se confirma de tres en tres, para que no salga a cuenta probar
+  const comprueba = () => {
+    const bien = sol !== undefined && !t.includes(sol) ? Math.floor(t.length / 3) * 3 : 0;
+    $('cuB').hidden = !bien;
+    $('cuB').textContent = `Vas bien: ${bien} nombres bien tachados.`;
+  };
+  comprueba();
+  // Al acusar, primero quién y luego por qué
+  const porque = id => {
+    if (!e.porques) return acusa(id);
+    $('pi').hidden = $('fi').hidden = true;
+    $('cuB').hidden = true;
+    $('cuT').textContent = `¿Por qué lo hizo ${clase[id].name}?`;
+    $('cuI').textContent = 'Piensa en lo que se vio esa tarde. Si aciertas también el motivo, te contará algo más.';
+    $('pq').hidden = false;
+    $('pq').replaceChildren(
+      ...e.porques.map((x, i) => crea('button', { textContent: x, onclick: () => acusa([id, i]) })),
+      crea('button', { className: 'otra', textContent: 'Volver a la lista', onclick: () => dibujaCuaderno(e, espera) })
+    );
+    $('cuT').scrollIntoView({ block: 'nearest' });
+  };
   $('fi').replaceChildren(
     ...ids.map(id => {
       const p = clase[id],
@@ -116,13 +144,14 @@ function dibujaCuaderno(e, espera) {
             k < 0 ? t.push(id) : t.splice(k, 1);
             d.classList.toggle('t', k < 0);
             bt.textContent = k < 0 ? 'Volver' : 'Tachar';
+            comprueba();
             guarda();
           }
         });
       const der = crea('div', {}, bt);
       if (espera)
         der.append(
-          crea('button', { className: 'ab', textContent: 'Acusar', ariaLabel: 'Acusar a ' + p.name, onclick: () => acusa(id) })
+          crea('button', { className: 'ab', textContent: 'Acusar', ariaLabel: 'Acusar a ' + p.name, onclick: () => porque(id) })
         );
       d.append(
         cv,
@@ -131,6 +160,7 @@ function dibujaCuaderno(e, espera) {
           {},
           crea('b', { textContent: p.name }),
           crea('span', { textContent: rolDe(p) }),
+          ...(p.marcas || []).map(m => crea('span', { textContent: m.t, style: 'color:#b8260f;font-weight:700' })),
           crea('span', {
             textContent: [
               `nº ${p.num}`,

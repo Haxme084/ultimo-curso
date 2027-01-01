@@ -224,6 +224,24 @@
     });
   }
 
+  // Hora, lugar y arma en una sola frase
+  Lamina.parteForense = f => {
+    const [l, h, c, a] = f.map(x => x[1]),
+      may = t => t[0].toUpperCase() + t.slice(1);
+    return `**${h}**. ${may(l)}. ${may(c)}. Arma: **${a}**.`;
+  };
+  // Un interrogante en un círculo, para lo que falta por saber
+  Lamina.signoDuda = (c, x, y, r) => {
+    c.fillStyle = Lamina.color.tinta;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+    c.fillStyle = Lamina.color.laton;
+    c.font = `${r * 1.25}px ${Lamina.letraTitulo}`;
+    c.textAlign = 'center';
+    c.fillText('?', x, y + r * 0.45);
+    c.textAlign = 'left';
+  };
   Lamina.destino = f => {
     const d = f.fin;
     return f.mm
@@ -598,7 +616,14 @@
       tx(d, x + 140, yy + 78, mw - 160, { t: 23 });
     });
     y += Math.ceil(ms.length / 2) * 150;
-    if (R.tu) y += tx(`Tus acusaciones: **${R.tu[0]} de ${R.tu[1]}** acertadas.`, M, y, A, { t: 32, neg: Lamina.color.rojo2 });
+    if (R.tu)
+      y += tx(
+        `Tus acusaciones: **${R.tu[0]} de ${R.tu[1]}** acertadas.${R.mot !== null && R.mot !== undefined ? ` Motivos acertados: **${R.mot}**.` : ''}`,
+        M,
+        y,
+        A,
+        { t: 32, neg: Lamina.color.rojo2 }
+      );
     // destino de cada cual
     cab('Qué fue de cada cual');
     const cg = Lamina.clase.length > 15 ? 6 : 5,

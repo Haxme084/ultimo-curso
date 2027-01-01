@@ -7,14 +7,15 @@ Motor.parte(J => {
     yield J.lamina('titulo', 'negro', 'Capítulo final', J.cerebro ? 'El cerebro del juego' : 'La última campanada', {
       grande: 1
     });
-    yield J.lamina(
-      'escena',
-      'negro',
-      'La sala de control',
-      `${J.vivos().length > 5 ? 'Quienes quedan' : J.enumera(J.vivos())} encuentran una puerta sin pomo detrás del campanario. Dentro hay pantallas y una silla todavía caliente.`,
-      { who: J.vivos().slice(0, 3) }
-    );
-    for (const x of J.papeles.splice(0, 2))
+    if (!J.grano || !J.cerebro)
+      yield J.lamina(
+        'escena',
+        'negro',
+        'La sala de control',
+        `${J.vivos().length > 5 ? 'Quienes quedan' : J.enumera(J.vivos())} encuentran una puerta sin pomo detrás del campanario. Dentro hay pantallas y una silla todavía caliente.`,
+        { who: J.vivos().slice(0, 3) }
+      );
+    for (const x of J.papeles.splice(0, J.grano ? 1 : 2))
       yield J.lamina('archivo', 'papel', x[0], x[1], { who: [J.azar.de(J.vivos())], lore: 1 });
     let bienF2 = null;
     if (J.cerebro) {
@@ -41,7 +42,8 @@ Motor.parte(J => {
       }
       while (J.pistasCerebroDadas.length < 2 && J.pistasCerebro.length) yield J.pistaDelCerebro(J.azar.de(busca));
       let otros = cand.filter(c => c !== J.cerebro && J.pistasCerebroDadas.every(p => p.test(c)));
-      yield J.lamina('normas', 'papel', 'Todo lo que sabemos del cerebro', '', { lista: J.pistasCerebroDadas.map(p => p.s) });
+      if (!J.grano)
+        yield J.lamina('normas', 'papel', 'Todo lo que sabemos del cerebro', '', { lista: J.pistasCerebroDadas.map(p => p.s) });
       while (otros.length) {
         const g = otros.splice(0, 3);
         yield J.lamina(
@@ -52,27 +54,24 @@ Motor.parte(J => {
           { who: [J.azar.de(busca)], kind: 'coartada', elim: g.map(c => c.id), cerebro: 1 }
         );
       }
-      yield J.lamina('titulo', 'rojo', 'La mano que mueve los hilos', 'Juicio final, contra el cerebro del juego', { juicio: 1 });
-      yield J.lamina(
-        'escena',
-        'rojo',
-        'Una apuesta',
-        `«Si acertáis quién me maneja, abro la puerta. Si no, ya veremos». ${J.director.final}`,
-        { campano: 1 }
-      );
-      const resp = yield J.lamina(
-        'acusa',
-        'rojo',
-        '¿Quién es el cerebro?',
-        'Junta las pistas negras de todos los capítulos y acusa.',
-        { cand: cand.map(c => c.id), final: 1 }
-      );
+      if (!J.grano)
+        yield J.lamina('titulo', 'rojo', 'La mano que mueve los hilos', 'Juicio final, contra el cerebro del juego', {
+          juicio: 1
+        });
+      const resp = J.mira
+        ? null
+        : yield J.lamina('acusa', 'rojo', '¿Quién es el cerebro?', 'Junta las pistas negras de todos los capítulos y acusa.', {
+            cand: cand.map(c => c.id),
+            final: 1,
+            sol: J.cerebro.id
+          });
       const pick = resp == null ? null : J.clase[resp],
         bien = !(J.cfg.decide && pick && pick !== J.cerebro),
         W = bien ? J.cerebro : pick,
         hb = busca.filter(c => c !== W);
       J.aciertoFinal = pick ? pick === J.cerebro : null;
-      const det = J.azar.peso(hb.length ? hb : busca, c => 1 + J.estadisticas[c.id].pistas);
+      const det =
+        J.prota && hb.includes(J.prota) ? J.prota : J.azar.peso(hb.length ? hb : busca, c => 1 + J.estadisticas[c.id].pistas);
       yield J.conversacion('rojo', 'La acusación final', [
         [det, J.rellena(J.frase(det, 'a'), { H: W }) + ` Señala a ${J.nombre(W)}.`],
         !oculto || W !== J.cerebro ? [W, J.rellena(J.frase(W, 'n'), { K: W })] : null
@@ -82,7 +81,6 @@ Motor.parte(J => {
         J.muere(W, 'juicio', J.cerebro);
         J.otrasMuertes.push({ id: W.id, cap: J.capitulo, t: 'Le tomaron por el cerebro del juego' });
         yield J.lamina('castigo', 'negro', cs[0], cs[1], { who: [W] });
-        yield J.apagaLuz(W);
       }
       J.cerebro.fin = null;
       yield J.lamina(
@@ -175,12 +173,6 @@ Motor.parte(J => {
       J.huido.fin = null;
       J.sorpresas.push([J.huido, 'Volvió a por el resto']);
       yield J.lamina('escena', 'dia', Contenido.vuelve[0], J.rellena(Contenido.vuelve[1], { A: J.huido }), { who: [J.huido] });
-      yield J.lamina(
-        'luces',
-        'negro',
-        'Una luz vuelve a encenderse',
-        `${rolDe(J.huido) || J.huido.name}. Nunca llegó a apagarse del todo.`
-      );
     }
     const q = J.vivos().filter(c => c !== J.cerebro),
       unidad = q.reduce((s, a, i) => s + q.slice(i + 1).reduce((t, b) => t + J.afinidad(a, b), 0), 0);
@@ -191,14 +183,7 @@ Motor.parte(J => {
             ? 'sacrificio'
             : 'esperanza',
       si = fin === 'desesperacion' ? Math.floor((q.length - 1) / 2) : q.length;
-    yield J.lamina(
-      'escena',
-      'rojo',
-      'La última votación',
-      'Salir a un mundo que nadie recuerda o quedarse en el único sitio que conocen. Se vota una sola vez.',
-      { who: q.slice(0, 3) }
-    );
-    yield J.lamina('votos', 'rojo', 'Esperanza contra miedo', '', {
+    yield J.lamina('votos', 'rojo', '¿Salir o quedarse?', '', {
       votos: [
         ['Esperanza', si],
         ['Miedo', q.length - si]
@@ -209,9 +194,6 @@ Motor.parte(J => {
       const cs = J.castigo(J.cerebro);
       J.muere(J.cerebro, 'cerebro');
       yield J.lamina('castigo', 'negro', cs[0], cs[1], { who: [J.cerebro] });
-      yield J.lamina('luz', 'negro', 'Se apaga la última luz', `${rolDe(J.cerebro) || J.cerebro.name}. El juego ha terminado.`, {
-        who: [J.cerebro]
-      });
     }
     const S = fin === 'sacrificio' ? J.azar.peso(q, c => (c.pers === 'leal' || c.pers === 'buenazo' || c.debe ? 4 : 1)) : null;
     yield J.lamina(
@@ -233,7 +215,7 @@ Motor.parte(J => {
     } else {
       gan = q.filter(c => c !== S);
       gan.forEach(c => (c.gana = true));
-      yield J.lamina('archivo', 'dia', 'Lo que hay fuera', J.trama.fuera, { who: gan.slice(0, 1), lore: 1 });
+      if (!J.grano) yield J.lamina('archivo', 'dia', 'Lo que hay fuera', J.trama.fuera, { who: gan.slice(0, 1), lore: 1 });
     }
     yield* J.cierre(fin === 'desesperacion' ? (J.cerebro ? 'cerebro' : 'nadie') : 'supervivientes', gan);
   };
@@ -242,6 +224,7 @@ Motor.parte(J => {
 
   function* cierre(tipo, gan) {
     J.tituloCapitulo = 'Final';
+    if (J.prota && J.protas.length && J.prota.gana !== undefined) J.sorpresas.push([J.prota, 'Terminó el cuaderno']);
     if (J.huido && J.huido.fin && J.huido.fin[0] === 'fuga') {
       J.huido.fin = null;
       J.huido.gana = true;
@@ -300,6 +283,8 @@ Motor.parte(J => {
           con.length || J.aciertoFinal !== null
             ? [con.filter(c => c.acierto).length + (J.aciertoFinal ? 1 : 0), con.length + (J.aciertoFinal !== null ? 1 : 0)]
             : null,
+        mot: con.some(c => c.motivo !== null) ? con.filter(c => c.motivo).length : null,
+        protas: J.protas.map(([c, n]) => [c.id, n]),
         fines: J.clase.map(c => ({ id: c.id, fin: c.fin, gana: !!c.gana, mm: c === J.cerebro }))
       };
     yield J.lamina('orla', 'papel', J.cfg.nombre || 'Academia Campanario', 'Orla del curso', { fines: res.fines });

@@ -75,7 +75,7 @@
       Lamina.fotos = f;
       Lamina.estado = [];
       Lamina.fichaInicial = Object.values(p).reduce((o, x, i) => {
-        o[x.id ?? i] = { tal: x.tal, libre: x.libre, cat: x.cat, pers: x.pers };
+        o[x.id ?? i] = { tal: x.tal, libre: x.libre, cat: x.cat, pers: x.pers, marcas: [] };
         return o;
       }, []);
     },

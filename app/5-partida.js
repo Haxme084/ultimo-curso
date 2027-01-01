@@ -1,15 +1,19 @@
 // La partida en pantalla: avanzar, animar, acusar y sonidos.
 // ---------- Partida
+// Láminas que esperan una respuesta tuya
+const pregunta = e => e.t === 'acusa' || e.t === 'decide';
 function nueva() {
   const o = estado.opc,
+    ip = estado.cast.findIndex(c => 'p' + c.id === o.prota),
     ix = estado.cast.findIndex(c => 'p' + c.id === o.cerebro);
   const ixd = id => estado.cast.findIndex(c => c.id === id);
   estado.run = {
-    v: 5,
+    v: 6,
     cfg: {
       ...o,
       vistas: estado.vistas.slice(-3000),
       cerebro: ix >= 0 ? String(ix) : o.cerebro,
+      prota: ip >= 0 ? String(ip) : 'azar',
       seed: alea(),
       previas: estado.previas.filter(x => x.a !== x.b).map(x => ({ a: ixd(x.a), b: ixd(x.b), t: x.t })),
       reparto: estado.cast.map(c => ({
@@ -33,8 +37,8 @@ function pideLamina() {
   if (terminada) return false;
   const u = laminas[laminas.length - 1];
   let a;
-  if (u && u.t === 'acusa') {
-    const k = laminas.filter(e => e.t === 'acusa').length - 1;
+  if (u && pregunta(u)) {
+    const k = laminas.filter(pregunta).length - 1;
     if (estado.run.resp.length <= k) return false;
     a = estado.run.resp[k];
   }
@@ -102,7 +106,7 @@ function sale() {
 const limpio = s => (s || '').replace(/\*\*/g, '');
 const extra = e =>
   e.rows
-    ? ' ' + e.rows.map(([i, t]) => `${clase[i].name}: ${t}`).join('. ') + '.'
+    ? ' ' + e.rows.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`.replace(/([^.?!»])$/, '$1.')).join(' ')
     : e.fotos
       ? ` Salen: ${e.fotos.map(i => clase[i].name).join(', ')}.`
       : e.sitios
@@ -113,17 +117,23 @@ const extra = e =>
             ? ' (Mira la imagen.)'
             : '';
 const textoDe = e =>
-  (e.rows || e.fotos || e.sitios || e.cifra
-    ? limpio(e.text) + extra(e)
-    : e.lineas
-      ? e.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
-      : e.items
-        ? limpio(e.text) + ' ' + e.items.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
-        : e.a
-          ? `${e.a[0]}: ${e.a[1].map(i => clase[i].name).join(', ')}. ${e.b[0]}: ${e.b[1].map(i => clase[i].name).join(', ')}.`
-          : e.caso?.oculto
-            ? `Sin resolver. Condenaron a ${clase[e.caso.W].name}, que no había sido.`
-            : '') ||
+  (e.ops
+    ? limpio(e.text) + ' ' + e.ops.join(' / ')
+    : e.filasP
+      ? limpio(e.text) +
+        ': ' +
+        e.filasP.map(f => (f.who.length ? f.who.map(i => clase[i].name).join(' y ') + ': ' : '') + limpio(f.t)).join(' ')
+      : e.rows || e.fotos || e.sitios || e.cifra
+        ? limpio(e.text) + extra(e)
+        : e.lineas
+          ? e.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
+          : e.items
+            ? limpio(e.text) + ' ' + e.items.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
+            : e.a
+              ? `${e.a[0]}: ${e.a[1].map(i => clase[i].name).join(', ')}. ${e.b[0]}: ${e.b[1].map(i => clase[i].name).join(', ')}.`
+              : e.caso?.oculto
+                ? `Sin resolver. Condenaron a ${clase[e.caso.W].name}, que no había sido.`
+                : '') ||
   limpio(e.text) ||
   (e.lista
     ? e.lista.join(' ')
@@ -252,11 +262,15 @@ function muestra(sonar) {
   for (const h of e.sc || []) if (!estado.vistas.includes(h)) estado.vistas.push(h);
   $('cv').setAttribute('aria-label', e.title);
   $('cap').textContent = textoDe(e);
-  $('don').textContent = e.cap && !/^(Final|Último)/.test(e.capT) ? 'Capítulo ' + e.cap : e.capT;
-  const nAc = laminas.slice(0, R.i + 1).filter(x => x.t === 'acusa').length - 1,
-    espera = e.t === 'acusa' && R.resp.length <= nAc;
+  $('don').textContent =
+    (e.cap && !/^(Final|Último)/.test(e.capT) ? 'Capítulo ' + e.cap : e.capT) +
+    (e.pro !== undefined ? `. Protagonista: ${clase[e.pro].name}` : '');
+  const nAc = laminas.slice(0, R.i + 1).filter(pregunta).length - 1,
+    espera = pregunta(e) && R.resp.length <= nAc;
   $('bSig').textContent = espera
-    ? 'Que decida la clase'
+    ? e.t === 'decide'
+      ? 'Que pase lo que sea'
+      : 'Que decida la clase'
     : (terminada || (R.i === laminas.length - 1 && e.fin)) && R.i === laminas.length - 1
       ? 'Fin del curso'
       : e.t === 'cuerpo'
@@ -269,20 +283,23 @@ function muestra(sonar) {
   if (sonar) suena(e);
   if (espera) {
     autoStop();
-    ponTab('c');
+    if (e.t === 'acusa') ponTab('c');
   }
+  $('ops').hidden = !(espera && e.t === 'decide');
+  if (espera && e.t === 'decide')
+    $('ops').replaceChildren(...e.ops.map((t, i) => crea('button', { textContent: t, onclick: () => acusa(i) })));
   dibujaLuces(e, sonar);
   dibujaRelaciones();
   dibujaHistoria();
-  dibujaCuaderno(e, espera);
+  dibujaCuaderno(e, espera && e.t === 'acusa');
   dibujaAlbum(sonar && anima() ? 1500 : 60);
   guarda();
 }
 function avanza() {
   const R = estado.run,
     e = laminas[R.i];
-  if (e.t === 'acusa') {
-    const k = laminas.slice(0, R.i + 1).filter(x => x.t === 'acusa').length - 1;
+  if (pregunta(e)) {
+    const k = laminas.slice(0, R.i + 1).filter(pregunta).length - 1;
     if (R.resp.length <= k) R.resp.push(null);
   }
   if (R.i < laminas.length - 1 || pideLamina()) {
@@ -299,13 +316,27 @@ function acusa(id) {
   $('cv').scrollIntoView({ block: 'nearest' });
   avanza();
 }
-const CLAVE = ['titulo', 'curios', 'muchos', 'cuerpo', 'acusa', 'veredicto', 'castigo', 'caso', 'ganador', 'orla', 'resumen'];
+const CLAVE = [
+  'titulo',
+  'decide',
+  'tarde',
+  'muchos',
+  'cuerpo',
+  'acusa',
+  'veredicto',
+  'castigo',
+  'caso',
+  'parte',
+  'ganador',
+  'orla',
+  'resumen'
+];
 $('bSig').onclick = () => {
   autoStop();
   avanza();
 };
 $('cv').onclick = () => {
-  if (!$('bSig').disabled && laminas[estado.run.i].t !== 'acusa') {
+  if (!$('bSig').disabled && !pregunta(laminas[estado.run.i])) {
     autoStop();
     avanza();
   }
@@ -329,7 +360,7 @@ $('cv').onclick = () => {
     if (Math.abs(d) < 45 || v > 60) return;
     e.preventDefault();
     if (d > 0) $('bAtr').click();
-    else if (!$('bSig').disabled && laminas[estado.run.i].t !== 'acusa') {
+    else if (!$('bSig').disabled && !pregunta(laminas[estado.run.i])) {
       autoStop();
       avanza();
     }
@@ -364,7 +395,7 @@ function autoGo() {
     () => {
       if (!autoT || !avanza()) return autoStop();
       const n = laminas[estado.run.i];
-      if (n.t === 'acusa' || n.fin) autoStop();
+      if (pregunta(n) || n.fin) autoStop();
       else autoGo();
     },
     1900 + textoDe(e).length * 38
@@ -372,7 +403,7 @@ function autoGo() {
 }
 $('bAuto').onclick = () => {
   if (autoT) return autoStop();
-  if (laminas[estado.run.i].t === 'acusa' || laminas[estado.run.i].fin) return;
+  if (pregunta(laminas[estado.run.i]) || laminas[estado.run.i].fin) return;
   $('bAuto').classList.add('on');
   $('bAuto').setAttribute('aria-pressed', 'true');
   autoGo();
@@ -389,14 +420,14 @@ const pinSon = () => {
 $('bSalir').onclick = sale;
 $('bOtra').onclick = () => {
   estado.run.cfg = { ...estado.run.cfg, vistas: estado.vistas.slice(-3000), seed: alea() };
-  estado.run = { v: 5, cfg: estado.run.cfg, resp: [], i: 0, tach: {} };
+  estado.run = { v: 6, cfg: estado.run.cfg, resp: [], i: 0, tach: {} };
   abre();
 };
 $('bIni').onclick = nueva;
 $('seguir').onclick = () => estado.run && abre();
 addEventListener('keydown', e => {
   if ($('juego').hidden || (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.key === ' ')) return;
-  if (e.key === 'ArrowRight' && !$('bSig').disabled && laminas[estado.run.i].t !== 'acusa') {
+  if (e.key === 'ArrowRight' && !$('bSig').disabled && !pregunta(laminas[estado.run.i])) {
     autoStop();
     avanza();
   }
@@ -421,6 +452,7 @@ function dibujaLuces(e, anim) {
       off = !!e.estado[i];
     s.classList.toggle('ya', !!anim && off && !s.classList.contains('off'));
     s.classList.toggle('off', off);
+    s.classList.toggle('pro', e.pro === i);
     if (!off) n++;
   });
   L.setAttribute('aria-label', `${n} de ${clase.length} luces encendidas`);

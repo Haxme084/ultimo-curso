@@ -22,6 +22,100 @@
         { col: Lamina.color.papel, bg: '#fffaf0' }
       );
     },
+    // Lo que se ve la tarde del crimen: una ficha por persona
+    tarde(c, e) {
+      const V = Lamina.enVertical,
+        t = Lamina.titulo(c, e.title, 50, V ? 100 : 84, Lamina.ancho0 - 100, V ? 62 : 56, Lamina.color.laton),
+        y0 = (V ? 100 : 84) + t.h - t.s * 0.55;
+      Lamina.parrafo(c, e.text, 54, y0, Lamina.ancho0 - 108, V ? 90 : 50, {
+        col: Lamina.color.papel,
+        max: V ? 34 : 30,
+        arriba: 1
+      });
+      const col = V ? 1 : 2,
+        f = Math.ceil(e.rows.length / col),
+        y1 = y0 + (V ? 104 : 62),
+        h = Math.min(V ? 235 : 300, (Lamina.alto0 - y1 - 62) / f),
+        w = (Lamina.ancho0 - 100 - (col - 1) * 26) / col,
+        rw = Math.min(h * 0.72, V ? 160 : 170);
+      e.rows.forEach(([id, tx], i) => {
+        const x = 50 + (i % col) * (w + 26),
+          y = y1 + Math.floor(i / col) * h;
+        Lamina.caja(c, x, y, w - 8, h - 26, '#fffaf0', i % 2 ? Lamina.color.rojo : Lamina.color.tinta);
+        Lamina.retrato(c, id, x + 16, y + 14, rw, h - 56, { luz: 0 });
+        Lamina.parrafo(c, `**${Lamina.clase[id].name}**`, x + rw + 36, y + 12, w - rw - 64, 40, {
+          max: 28,
+          neg: Lamina.color.rojo2,
+          arriba: 1
+        });
+        Lamina.parrafo(c, tx, x + rw + 36, y + 54, w - rw - 64, h - 96, { max: V ? 34 : 33, neg: Lamina.color.tinta, arriba: 1 });
+      });
+    },
+    // Una decisión: quién pregunta, qué pasa y las dos salidas
+    decide(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        t = Lamina.titulo(
+          c,
+          e.title,
+          50,
+          V ? 100 : 90,
+          A - 100,
+          V ? 66 : 60,
+          e.ph === 'rojo' ? Lamina.color.laton : Lamina.color.rojo
+        ),
+        y0 = (V ? 100 : 90) + t.h - t.s * 0.5,
+        n = e.who.length,
+        hr = V ? 400 : 330,
+        rw = V ? Math.min(330, (A - 100 - (n - 1) * 24) / n) : Math.min(250, (560 - (n - 1) * 20) / n);
+      e.who.forEach((id, i) => {
+        const x = (V ? (A - n * rw - (n - 1) * 24) / 2 : 56) + i * (rw + (V ? 24 : 20));
+        Lamina.retrato(c, id, x, y0, rw, hr - 46, {});
+        Lamina.nombre(c, id, x + rw / 2, y0 + hr - 8, rw, e.ph === 'rojo' ? Lamina.color.papel : Lamina.color.tinta);
+      });
+      const qx = V ? 46 : 56 + n * rw + (n - 1) * 20 + 36,
+        qy = V ? y0 + hr + 24 : y0,
+        qw = A - qx - 54,
+        qh = V ? 270 : hr - 30;
+      Lamina.caja(c, qx, qy, qw, qh, '#fffaf0', Lamina.color.tinta);
+      Lamina.parrafo(c, e.text, qx + 30, qy + 12, qw - 64, qh - 28, { max: 40, neg: Lamina.color.rojo2 });
+      const oy = V ? qy + qh + 34 : y0 + hr + 26,
+        oh = V ? (Lamina.alto0 - oy - 76) / 2 : Lamina.alto0 - oy - 76;
+      e.ops.forEach((o, i) => {
+        const ow = V ? A - 100 : (A - 130) / 2,
+          x = V ? 46 : 50 + i * (ow + 26),
+          y = V ? oy + i * oh : oy;
+        Lamina.caja(c, x, y, ow, oh - (V ? 24 : 0), i ? Lamina.color.papel : Lamina.color.laton, Lamina.color.tinta);
+        Lamina.parrafo(c, `**${o}**`, x + 30, y + 8, ow - 64, oh - (V ? 42 : 20), { max: 42, neg: Lamina.color.tinta });
+      });
+    },
+    // Fin de capítulo: solo lo que ha cambiado
+    parte(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        t = Lamina.titulo(c, e.title, 70, V ? 130 : 110, A - 140, V ? 84 : 76, Lamina.color.rojo),
+        y0 = (V ? 130 : 110) + t.h - t.s * 0.6;
+      Lamina.parrafo(c, e.text, 72, y0, A - 144, 50, { max: 31, arriba: 1 });
+      const n = e.filasP.length,
+        y1 = y0 + 66,
+        h = Math.min(V ? 200 : 150, (Lamina.alto0 - y1 - 84) / n),
+        r = h - 26;
+      e.filasP.forEach((f, i) => {
+        const y = y1 + i * h,
+          x0 = 72;
+        c.fillStyle = f.duda ? Lamina.color.laton : 'rgba(27,15,18,.14)';
+        c.fillRect(x0, y + h - 8, A - 144, f.duda ? 6 : 3);
+        f.who.forEach((id, j) =>
+          Lamina.retrato(c, id, x0 + j * (r * 0.92), y + 4, r * 0.86, r, { luz: 0, gris: !!e.estado[id] })
+        );
+        if (!f.who.length)
+          Lamina.anima(c, 'dir', x0, y, r * 1.4, r, () => Lamina.signoDuda(c, x0 + r * 0.45, y + r * 0.5, r * 0.42));
+        const x = x0 + r * 1.86 + 14,
+          nm = f.who.map(id => `**${Lamina.clase[id].name}**`),
+          et = nm.length ? nm.join(' y ') + '. ' : '';
+        Lamina.parrafo(c, et + f.t, x, y, A - x - 76, h - 12, { max: V ? 32 : 30, neg: Lamina.color.rojo2 });
+      });
+    },
     tablaP(c, e) {
       const t = Lamina.titulo(
           c,
@@ -617,7 +711,13 @@
       const t = Lamina.titulo(c, e.title, 620, 200, 530, 70, Lamina.color.papel),
         y = 200 + t.h - t.s * 0.3;
       Lamina.caja(c, 616, y, 526, 670 - y, Lamina.color.papel, Lamina.color.tinta);
-      Lamina.parrafo(c, e.text, 652, y + 16, 456, 638 - y, { neg: Lamina.color.rojo2, max: 40 });
+      const k = e.filas ? 150 : 0;
+      Lamina.parrafo(c, e.text, 652, y + 16, 456, 638 - y - k, { neg: Lamina.color.rojo2, max: 40 });
+      if (k) {
+        c.fillStyle = Lamina.color.tinta;
+        c.fillRect(652, 664 - k, 456, 4);
+        Lamina.parrafo(c, Lamina.parteForense(e.filas), 652, 672 - k, 456, k - 14, { neg: Lamina.color.rojo2, max: 29 });
+      }
     },
     expediente(c, e) {
       const con = e.who.length;

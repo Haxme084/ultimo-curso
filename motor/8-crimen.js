@@ -10,7 +10,8 @@ Motor.parte(J => {
     const kw = c =>
         J.caracter(c).peligro * efecto(c, 'matar') * (J.casos.some(x => x.C === c.id) ? 0.5 : 1) * (c.impune ? 1.6 : 1),
       vw = c => efecto(c, 'victima');
-    const mete = (t, w, K, V, label, why, ex = {}) => (op[t] ||= []).push({ t, w: w * kw(K) * vw(V), K, V, label, why, ...ex });
+    const mete = (t, w, K, V, label, why, ex = {}) =>
+      (op[t] ||= []).push({ t, w: w * kw(K) * vw(V) * J.pesoMarcas(K, V) * J.pesoProta(K, V), K, V, label, why, ...ex });
     const ult = J.casos[J.casos.length - 1],
       X = ult && ult.bien ? J.clase[ult.K] : null,
       det = ult && J.clase[ult.det];
@@ -37,7 +38,8 @@ Motor.parte(J => {
             K,
             det,
             'Por un inocente',
-            `${J.nombre(det)} convenció a la clase de que ${J.nombre(mal)} era culpable. No lo era. ${J.nombre(K)} se lo había gritado a todos y nadie quiso oírlo.`
+            `${J.nombre(det)} convenció a la clase de que ${J.nombre(mal)} era culpable. No lo era. ${J.nombre(K)} se lo había gritado a todos y nadie quiso oírlo.`,
+            { X: mal }
           );
     for (const K of Ks)
       for (const V of Vv) {
@@ -66,7 +68,8 @@ Motor.parte(J => {
             K,
             V,
             'Rencor',
-            `${J.nombre(K)} y ${J.nombre(V)} no se podían ni ver desde ${tg}. Esa noche volvieron a engancharse, y ${J.nombre(K)} pasó de las palabras a los hechos.`
+            `${J.nombre(K)} y ${J.nombre(V)} no se podían ni ver desde ${tg}. Esa noche volvieron a engancharse, y ${J.nombre(K)} pasó de las palabras a los hechos.`,
+            { tg }
           );
         if (X && X !== K && X !== V && det === V && J.afinidad(K, X) >= 3)
           mete(
@@ -75,7 +78,8 @@ Motor.parte(J => {
             K,
             V,
             'Venganza',
-            `${J.nombre(V)} fue quien señaló a ${J.nombre(X)} en el juicio anterior. Tenía razón, y a ${J.nombre(K)} le dio exactamente igual: se la tenía jurada.`
+            `${J.nombre(V)} fue quien señaló a ${J.nombre(X)} en el juicio anterior. Tenía razón, y a ${J.nombre(K)} le dio exactamente igual: se la tenía jurada.`,
+            { X }
           );
         if (K.impune) {
           const c0 = J.casos.find(c => c.n === K.impune);
@@ -268,7 +272,8 @@ Motor.parte(J => {
             K,
             V,
             T
-          })
+          }),
+          { X: T }
         );
         for (const C of J.amigos(K, V0, 2)) {
           if (C === V || C === J.cerebro) continue;
@@ -297,7 +302,8 @@ Motor.parte(J => {
               J.rellena(
                 '{V} le había dicho a {K} que pensaba matar a {C}. Igual era un farol. {K} no quiso jugarse a {C} para averiguarlo.',
                 { K, V, C }
-              )
+              ),
+              { X: C }
             );
         }
         if (J.romance)
@@ -313,7 +319,8 @@ Motor.parte(J => {
                   K,
                   V,
                   C
-                })
+                }),
+                { X: C }
               );
         if (a >= 3)
           mete(
@@ -351,7 +358,9 @@ Motor.parte(J => {
       Object.keys(op),
       k => PT[k] * (J.motivosUsados[k] ? (k === 'motivo' ? 0.7 : k === 'arco' ? 0.6 : 0.2) : 1)
     );
-    return J.azar.peso(op[t], o => o.w);
+    const o = J.azar.peso(op[t], o => o.w);
+    o.todas = Object.values(op).flat();
+    return o;
   }
   J.porqueSegunda = (K, V, V2, M, L2) => {
     const l = [
@@ -388,8 +397,6 @@ Motor.parte(J => {
   J.lugarPara = m => (m.causa === 'congelación' ? 'la cocina' : J.azar.de(J.zonasAbiertas)[0]);
   J.hora2 = h => String((h + 24) % 24).padStart(2, '0');
   J.minutos = ['05', '15', '20', '40', '50'];
-  J.apagaLuz = (c, t) =>
-    J.lamina('luz', 'negro', t || 'Se apaga una luz', `${rolDe(c) || c.name}. Quedan ${J.vivos().length}.`, { who: [c] });
   J.planeaCrimen = function* (hoy) {
     // ---------- El crimen
     const V0 = J.vivos();
@@ -407,14 +414,24 @@ Motor.parte(J => {
       const x = hoy.plan.V;
       x.chiripa = 1;
       hoy.noVictimas = [x];
+      J.ponMarca(x, 'cojera');
       yield J.lamina(
         'escena',
         'rojo',
         'De chiripa',
-        `Alguien ha intentado matar a ${J.nombre(x)}. Se agachó a por ${x.tal ? Contenido.talentos[x.tal].objeto : 'una moneda'} justo cuando pasaba el golpe. Ni se ha enterado: se lo cuentan en el desayuno.`,
+        `Alguien ha intentado matar a ${J.nombre(x)}. Se agachó a por ${x.tal ? Contenido.talentos[x.tal].objeto : 'una moneda'} justo cuando pasaba el golpe, y rodó escaleras abajo. Desde hoy cojea.`,
         { who: [x] }
       );
       hoy.plan = J.eligeCrimen(V0, hoy.motivo, hoy.reparto, hoy.noVictimas);
+    }
+    // Una decisión puede dejar a alguien a salvo esta noche: quien mata tiene que cambiar de plan
+    hoy.aSalvo = [];
+    if (!hoy.matanza) {
+      yield* J.decision(hoy);
+      if (hoy.aSalvo.includes(hoy.plan.V)) {
+        hoy.noVictimas.push(...hoy.aSalvo);
+        hoy.plan = J.eligeCrimen(V0, hoy.motivo, hoy.reparto, hoy.noVictimas);
+      }
     }
     hoy.montaje =
       J.puedeFingir &&
@@ -490,7 +507,7 @@ Motor.parte(J => {
       if (hoy.etiqueta === 'Una nota falsa') J.notasFalsas.push(hoy.culpable);
       if (!hoy.montaje && J.capitulo === J.capituloDoble && V0.length >= 7)
         hoy.victima2 = J.azar.peso(
-          V0.filter(c => ![hoy.culpable, hoy.victima, J.cerebro, hoy.complice].includes(c)),
+          V0.filter(c => ![hoy.culpable, hoy.victima, J.cerebro, hoy.complice, ...hoy.aSalvo].includes(c)),
           c => (1 + Math.max(0, J.afinidad(c, hoy.victima)) * 0.6) * efecto(c, 'victima')
         );
       const M = J.sinRepetir(Contenido.metodos),
@@ -540,6 +557,8 @@ Motor.parte(J => {
     hoy.presentes = V0.filter(c => !hoy.victimas.includes(c));
     hoy.inocentes = hoy.presentes.filter(c => c !== hoy.culpable);
     hoy.descubren = J.azar.mez(hoy.inocentes).slice(0, 3);
+    if (J.prota && hoy.inocentes.includes(J.prota))
+      hoy.descubren = [J.prota, ...hoy.descubren.filter(c => c !== J.prota)].slice(0, 3);
     ({
       pis: hoy.pistas,
       oculta: hoy.armaOculta,
@@ -556,21 +575,58 @@ Motor.parte(J => {
     ));
   };
 
+  // Lo que se ve esa tarde: quien planea el crimen, mezclado con otras personas que también tenían algo pendiente
+  J.senales = function* (hoy) {
+    hoy.senales = [];
+    if (hoy.matanza) return;
+    const S = Contenido.senales,
+      todas = hoy.plan.todas.filter(o => S[o.t] && o.w > 0),
+      tipo = hoy.montaje ? 'nota' : hoy.plan.t,
+      el = { ...hoy.plan, t: tipo, K: hoy.culpable, V: hoy.victima },
+      l = [el];
+    const mete = (f, p) => {
+      const g = todas.filter(
+        o => f(o) && !l.some(z => z.K === o.K || z.t === o.t) && o.K !== hoy.victima && o.V !== o.K && !(o.X && o.X.fin)
+      );
+      if (g.length) l.push(J.azar.peso(g, p || (o => o.w)));
+    };
+    mete(o => o.V === hoy.victima);
+    mete(o => o.V === hoy.victima);
+    mete(o => o.V !== hoy.victima);
+    hoy.senales = l;
+    const ve = o =>
+      J.rellena(o.tg && S[o.t].cita ? J.azar.de(S[o.t].cita) : J.azar.de(S[o.t].ve), {
+        K: o.K,
+        V: o.V,
+        X: o.X || o.C || o.V,
+        C: o.C || o.V,
+        t: o.tg || ''
+      });
+    yield J.lamina(
+      'tarde',
+      'dia',
+      J.azar.de(['Esa misma tarde', 'Horas antes', 'Antes de que pasara', 'La última tarde tranquila']),
+      'Alguien de aquí va a matar esta noche. Nadie le da importancia a esto.',
+      { who: [], rows: J.azar.mez(l).map(o => [o.K.id, J.pule(ve(o))]) }
+    );
+  };
+
   J.hallazgo = function* (hoy) {
+    const datos = d => [
+      ['Lugar', d.L],
+      ['Hora', hoy.horaFalsa && d === hoy.muertes[0] ? hoy.horaFalsa : d.hora],
+      ['Causa', hoy.armaOculta && d === hoy.muertes[0] ? 'sin determinar' : d.M.causa],
+      ['Arma', hoy.armaOculta && d === hoy.muertes[0] ? 'no se ha hecho pública' : d.M.arma]
+    ];
     const exped = d =>
       J.lamina(
         'expediente',
         'papel',
         'Expediente: ' + J.clase[d.id].name,
-        hoy.montaje ? 'El rostro está tapado y Campano no deja acercarse a nadie.' : '',
+        hoy.montaje ? 'El rostro está tapado y Campano no deja acercarse a nadie.' : d === hoy.muertes[0] ? J.ordena('c') : '',
         {
           who: [J.clase[d.id]],
-          filas: [
-            ['Lugar', d.L],
-            ['Hora', hoy.horaFalsa && d === hoy.muertes[0] ? hoy.horaFalsa : d.hora],
-            ['Causa', hoy.armaOculta && d === hoy.muertes[0] ? 'sin determinar' : d.M.causa],
-            ['Arma', hoy.armaOculta && d === hoy.muertes[0] ? 'no se ha hecho pública' : d.M.arma]
-          ]
+          filas: datos(d)
         }
       );
     hoy.laminaPista = p =>
@@ -579,12 +635,30 @@ Motor.parte(J => {
         kind: p.kind,
         elim: p.elim,
         pista: 1,
+        sol: hoy.culpable.id,
         ...(p.enig ? { en: p.mec } : {}),
         ...Object.fromEntries(
           ['lineas', 'rows', 'fotos', 'sitios', 'vic', 'cifra', 'de', 'modo'].filter(k => p[k] !== undefined).map(k => [k, p[k]])
         )
       });
     const duelo = function* () {
+      // lo que una decisión dejó a medias
+      const pe = J.pendientes.find(p => (hoy.victimas.includes(p.A) || hoy.victimas.includes(p.B)) && p.A.fin);
+      J.pendientes = J.pendientes.filter(p => !p.A.fin && !p.B.fin);
+      if (pe) yield J.lamina('escena', 'papel', 'Lo que era para mañana', J.rellena(pe.t, pe), { who: [pe.A, pe.B], duelo: 1 });
+      if (hoy.callado && hoy.victimas.includes(hoy.callado[1]) && !hoy.callado[0].fin) {
+        const [A, B] = hoy.callado;
+        J.ponMarca(A, 'culpa', B);
+        yield J.lamina(
+          'escena',
+          'papel',
+          'Lo sabía',
+          `${J.nombre(A)} tuvo un mal presentimiento con ${J.nombre(B)} y no dijo nada. Ahora repite la hora a la que se calló.`,
+          { who: [A, B], duelo: 1 }
+        );
+        return;
+      }
+      if (pe) return;
       const de = hoy.matanza
         ? [...hoy.victimas]
             .sort(
@@ -594,7 +668,6 @@ Motor.parte(J => {
             )
             .slice(0, 2)
         : hoy.victimas.filter(v => v.fin);
-      for (const v of de) yield* J.reacciona(v, 'hallazgo');
       for (const x of J.arcos)
         if (hoy.victimas.includes(x.A) || hoy.victimas.includes(x.B)) {
           const F = hoy.victimas.includes(x.A) ? x.B : x.A;
@@ -606,6 +679,7 @@ Motor.parte(J => {
             return;
           }
         }
+      for (const v of de.slice(0, J.grano ? 1 : 2)) yield* J.reacciona(v, 'hallazgo');
     };
     if (hoy.matanza) {
       yield J.lamina(
@@ -623,29 +697,21 @@ Motor.parte(J => {
         `Cuando vuelve la luz, ${hoy.victimas.length} personas no se levantan. Quienes mataron también han caído. Menos una persona.`,
         { who: hoy.victimas }
       );
-      yield J.lamina('luces', 'negro', `Se apagan ${hoy.victimas.length} luces`, `Quedan ${J.vivos().length}.`);
     } else {
-      yield J.lamina(
-        'escena',
-        'negro',
-        'Descubrimiento',
-        J.rellena(J.sinRepetir(Contenido.descubrimientos), {
-          A: hoy.descubren[0],
-          B: hoy.descubren[1] || hoy.descubren[0],
-          C: hoy.descubren[2] || hoy.culpable,
-          L: hoy.lugar
-        }),
-        { who: hoy.descubren }
-      );
+      const vivos0 = J.vivos().length - 1;
       J.muere(hoy.victima, 'crimen', hoy.culpable);
       yield J.lamina(
         'cuerpo',
         'negro',
         'Ha muerto ' + hoy.victima.name,
-        `${J.nombre(hoy.victima)} aparece sin vida en ${hoy.lugar}.`,
-        { who: [hoy.victima] }
+        `${J.rellena(J.sinRepetir(Contenido.descubrimientos), {
+          A: hoy.descubren[0],
+          B: hoy.descubren[1] || hoy.descubren[0],
+          C: hoy.descubren[2] || hoy.culpable,
+          L: hoy.lugar
+        })} Quedan ${vivos0}.`,
+        { who: [hoy.victima], ...(J.grano ? { filas: datos(hoy.muertes[0]) } : {}) }
       );
-      yield J.apagaLuz(hoy.victima);
     }
     hoy.hallaSegunda = function* () {
       J.muere(hoy.victima2, 'crimen', hoy.culpable);
@@ -654,10 +720,9 @@ Motor.parte(J => {
         'negro',
         'Y no es la única víctima',
         `Estaba en ${hoy.muertes[1].L}. Es ${J.nombre(hoy.victima2)}.`,
-        { who: [hoy.victima2] }
+        { who: [hoy.victima2], ...(J.grano ? { filas: datos(hoy.muertes[1]) } : {}) }
       );
-      yield J.apagaLuz(hoy.victima2, 'Se apaga otra luz');
-      yield exped(hoy.muertes[1]);
+      if (!J.grano) yield exped(hoy.muertes[1]);
       yield J.lamina(
         'pista',
         'papel',
@@ -666,15 +731,7 @@ Motor.parte(J => {
         { who: [J.azar.de(hoy.inocentes)], kind: 'coartada', elim: [], pista: 1 }
       );
     };
-    yield J.lamina('escena', 'rojo', 'Aviso de megafonía', J.ordena('c'), { campano: 1 });
     if (hoy.victima2 && hoy.modo === 'juntos') {
-      yield J.lamina(
-        'escena',
-        'negro',
-        'Otro grito',
-        `Aún no han salido de ${hoy.lugar} cuando suena otro grito, en la otra punta.`,
-        { who: J.azar.mez(hoy.inocentes).slice(0, 2) }
-      );
       yield* hoy.hallaSegunda();
     }
     if (hoy.victima2 && hoy.modo !== 'juntos')
@@ -694,6 +751,7 @@ Motor.parte(J => {
         'Quién mató a quién, por orden. La última línea es la que se juzga.',
         { cadena: hoy.muertes.map((d, i) => [i < hoy.muertes.length - 1 ? d.por : null, d.id, d.why, d.hora]) }
       );
-    else yield exped(hoy.muertes[0]);
+    else if (!J.grano || hoy.montaje) yield exped(hoy.muertes[0]);
+    yield* J.relevo();
   };
 });

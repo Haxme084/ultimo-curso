@@ -38,22 +38,22 @@ Contenido.coartadasSolo = [
   '{L} había perdido las gafas y estaba hablando con un perchero. El perchero no habla, pero quien pasaba sí.'
 ];
 
-// Pistas que pueden ser una trampa: [título, texto, lo que le dicen en el juicio].
+// Pistas que son una trampa: [título, texto, lo que le dicen en el juicio, la verdad que cuenta entonces]. {Q} es otra persona.
 Contenido.pistasFalsas = [
-  ['Un objeto olvidado', 'Junto al cuerpo hay {obj}. Es de {H}. Puede ser una prueba o una trampa.', '«Esto estaba junto al cuerpo: {obj}. ¿Te suena, {H}?».'],
-  ['Le vieron correr', 'Alguien vio a {H} cruzar el pasillo a la carrera, en calcetines. Hay muchas razones para correr en calcetines.', '«¿De qué huías anoche en calcetines, {H}?».'],
-  ['Una discusión', 'Anoche se oyó a {H} gritar «¡es la última vez!». No se oyó a quién se lo decía.', '«¿La última vez de qué, {H}? ¿Y a quién?».'],
-  ['Ropa recién lavada', 'La única ropa tendida esta mañana es la de {H}. Gotea. También puede ser higiene.', '«¿Quién lava ropa a las cuatro de la mañana, {H}?».'],
-  ['Una lista', 'En la papelera hay una lista con nombres tachados y la letra de {H}. El primero es el de la víctima. Podría ser la lista del amigo invisible.', '«Explícanos esta lista, {H}. Despacio».'],
-  ['Un vendaje nuevo', '{H} ha amanecido con la mano vendada. Dice que fue un abrelatas. Nadie ha visto el abrelatas.', '«¿Nos enseñas qué hay debajo de esa venda, {H}?».'],
-  ['Debía dinero', 'En la libreta de la víctima, {H} debe cuatrocientos euros, tres postres y una disculpa.', '«Cuatrocientos motivos, {H}. Y tres postres».'],
-  ['Un dibujo inquietante', 'En el cuaderno de {H} hay un dibujo de la escena. Casi igual. Está fechado hace una semana.', '«Dibujaste esto antes de que pasara, {H}. ¿Cómo se hace eso?».'],
-  ['Cama vacía', 'A las dos, la cama de {H} estaba hecha con dos almohadas dentro. Las almohadas no han querido declarar.', '«Había dos almohadas haciendo de ti, {H}. ¿Dónde estaba el original?».'],
-  ['Sabía la contraseña', 'La taquilla de la víctima está abierta sin forzar. Solo se sabe que conociera la clave una persona: {H}.', '«Tú tenías la clave, {H}. Nadie más».'],
-  ['Una amenaza de broma', 'En el espejo del baño pone «mañana no te levantas». {H} dice que era para el despertador.', '«¿Con quién hablabas en el espejo, {H}? Y no digas que con el despertador».'],
-  ['Ha desayunado dos veces', '{H} ha desayunado por dos. Hay quien come por nervios y hay quien celebra.', '«A mí no me entraba nada y tú repetiste, {H}».'],
-  ['Bajo el colchón', 'Debajo del colchón de {H} está la cartera de la víctima. Intacta. Demasiado intacta.', '«¿Y esto debajo de tu colchón, {H}?».'],
-  ['Un testigo borroso', 'Alguien sin gafas jura haber visto a {H}. También jura haber visto a una jirafa, que era un perchero.', '«Te han visto, {H}. Regular, pero te han visto».']
+  ['Un objeto olvidado', 'Junto al cuerpo hay {obj}. Es de {H}. Puede ser una prueba o una trampa.', '«Esto estaba junto al cuerpo: {obj}. ¿Te suena, {H}?».', '«Se lo presté a {V} el martes. Pensaba pedírselo hoy». Se lo devuelven al acabar. No lo quiere.'],
+  ['Le vieron correr', 'Alguien vio a {H} cruzar el pasillo a la carrera, en calcetines. Hay muchas razones para correr en calcetines.', '«¿De qué huías anoche en calcetines, {H}?».', '«Había quedado con {Q} y llegaba tarde». {Q} se pone de pie: es verdad. Ahora lo sabe toda la clase.'],
+  ['Una discusión', 'Anoche se oyó a {H} gritar «¡es la última vez!». No se oyó a quién se lo decía.', '«¿La última vez de qué, {H}? ¿Y a quién?».', '«Se lo decía a {Q}. Me roba la cena. Todas las noches es la última vez». {Q} asiente con la boca llena.'],
+  ['Ropa recién lavada', 'La única ropa tendida esta mañana es la de {H}. Gotea. También puede ser higiene.', '«¿Quién lava ropa a las cuatro de la mañana, {H}?».', '«{Q} tuvo una pesadilla y me tiró encima el vaso de agua. No lo conté porque me lo pidió».'],
+  ['Una lista', 'En la papelera hay una lista con nombres tachados y la letra de {H}. El primero es el de la víctima. Podría ser la lista del amigo invisible.', '«Explícanos esta lista, {H}. Despacio».', '«Es la gente a la que tenía que pedir perdón. Tacho a quien ya se lo he pedido». {V} estaba en la lista, con el nombre ya tachado.'],
+  ['Un vendaje nuevo', '{H} ha amanecido con la mano vendada. Dice que fue un abrelatas. Nadie ha visto el abrelatas.', '«¿Nos enseñas qué hay debajo de esa venda, {H}?».', '«Le di un puñetazo a la pared. No quería que {Q} me viera así». {Q} ya lo sabía. Le había dejado hielo en la puerta.'],
+  ['Debía dinero', 'En la libreta de la víctima, {H} debe cuatrocientos euros, tres postres y una disculpa.', '«Cuatrocientos motivos, {H}. Y tres postres».', '«Se lo devolví anoche. Mirad en su cajón». Están los cuatrocientos euros y una disculpa por escrito.'],
+  ['Un dibujo inquietante', 'En el cuaderno de {H} hay un dibujo de la escena. Casi igual. Está fechado hace una semana.', '«Dibujaste esto antes de que pasara, {H}. ¿Cómo se hace eso?».', '«Lo soñé. Se lo conté a {V} y nos reímos». {Q} lo confirma: lo contó en el desayuno, y nadie hizo caso.'],
+  ['Cama vacía', 'A las dos, la cama de {H} estaba hecha con dos almohadas dentro. Las almohadas no han querido declarar.', '«Había dos almohadas haciendo de ti, {H}. ¿Dónde estaba el original?».', '«Dormí en el cuarto de {Q}. Pensad lo que queráis». {Q} se mira los zapatos. Es que sí.'],
+  ['Sabía la contraseña', 'La taquilla de la víctima está abierta sin forzar. Solo se sabe que conociera la clave una persona: {H}.', '«Tú tenías la clave, {H}. Nadie más».', '«Me la dio por si le pasaba algo». Dentro de la taquilla hay una carta para cada persona de la clase.'],
+  ['Una amenaza de broma', 'En el espejo del baño pone «mañana no te levantas». {H} dice que era para el despertador.', '«¿Con quién hablabas en el espejo, {H}? Y no digas que con el despertador».', '«Me lo digo a mí. Llevo tres noches sin dormir y {Q} lo sabe». {Q} saca la cuenta de las horas.'],
+  ['Ha desayunado dos veces', '{H} ha desayunado por dos. Hay quien come por nervios y hay quien celebra.', '«A mí no me entraba nada y tú repetiste, {H}».', '«El segundo desayuno era el de {V}. Se lo había guardado yo. No sabía qué hacer con él».'],
+  ['Bajo el colchón', 'Debajo del colchón de {H} está la cartera de la víctima. Intacta. Demasiado intacta.', '«¿Y esto debajo de tu colchón, {H}?».', '«Me la dio anoche. Me dijo que tenía miedo de alguien y no me quiso decir de quién».'],
+  ['Un testigo borroso', 'Alguien sin gafas jura haber visto a {H}. También jura haber visto a una jirafa, que era un perchero.', '«Te han visto, {H}. Regular, pero te han visto».', '«Era yo, sí. Le estaba dejando una nota a {Q} en la puerta». {Q} la saca del bolsillo. La llevaba encima.'],
 ];
 
 Contenido.registros = [

@@ -139,7 +139,16 @@
       c.rotate(-0.05);
       Lamina.retrato(c, e.who[0], -240, -310, 480, 620, { gris: 1, cruz: 1, sombra: Lamina.color.laton });
       c.restore();
-      texV(c, e.text, 930, Lamina.color.papel, Lamina.color.tinta);
+      if (!e.filas) return texV(c, e.text, 930, Lamina.color.papel, Lamina.color.tinta);
+      const y2 = 890;
+      Lamina.caja(c, 44, y2, Lamina.ancho0 - 94, Lamina.alto0 - y2 - 74, Lamina.color.papel, Lamina.color.tinta);
+      Lamina.parrafo(c, e.text, 82, y2 + 8, Lamina.ancho0 - 168, 130, { max: 38, neg: Lamina.color.rojo2 });
+      c.fillStyle = Lamina.color.tinta;
+      c.fillRect(82, y2 + 142, Lamina.ancho0 - 168, 4);
+      Lamina.parrafo(c, Lamina.parteForense(e.filas), 82, y2 + 150, Lamina.ancho0 - 168, 76, {
+        neg: Lamina.color.rojo2,
+        max: 32
+      });
     },
     luz(c, e) {
       const id = e.who[0],

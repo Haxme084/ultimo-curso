@@ -694,20 +694,6 @@ Contenido.llantoVictima = {
   rival: [
     '«Me debía la revancha», dice {A}. Coloca las fichas de {V} y juega por los dos.',
     '{A} mira el marcador que llevaban. Empate. Se va a quedar en empate.'
-  ],
-  nadie: [
-    '{A} se da cuenta de que no sabe ni el apellido de {V}. Lo busca en la lista y lo aprende.',
-    '{A} no conocía mucho a {V}. Se queda a velarle igual. «Alguien tendrá que estar».',
-    '«Solo hablamos una vez», dice {A}. «De la lluvia. Le gustaba la lluvia».',
-    'Nadie sabe a quién dar el pésame por {V}. {A} acaba dándoselo a la puerta.',
-    '{A} recoge del suelo el carné de {V}. En la foto sonríe. Nadie le había visto sonreír.',
-    'Hace falta alguien que cierre la puerta. {A} da un paso al frente. Le dice «buenas noches» a {V}.',
-    '{A} encuentra en el bolsillo de {V} una invitación para toda la clase. Era para el viernes.',
-    '«Siempre saludaba», dice {A}. «Lo dicen de todo el mundo, pero es que saludaba de verdad».',
-    '{A} descubre que {V} dejaba agua junto a las puertas por si alguien tenía sed de noche. Nadie sabía quién era.',
-    '{A} pregunta cuál era su color favorito. Nadie contesta. {A} elige el verde, para que tenga uno.',
-    '«Me prestó un boli el segundo día», recuerda {A}. Lo deja sobre la mesa de {V}.',
-    '{A} le escribe a {V} una postal. «No te conocí. Es culpa nuestra».'
   ]
 };
 
@@ -772,13 +758,5 @@ Contenido.titulosDuelo = {
   amigo: ['Una silla menos', 'Lo que quedó a medias', 'Nadie más se reía así'],
   enemigo: ['Sin nadie a quien odiar', 'Lo que dijo el martes', 'Demasiado tarde para pelear'],
   ex: ['Lo que fueron', 'Las llaves de casa'],
-  rival: ['Empate para siempre'],
-  nadie: [
-    'Alguien tenía que estar',
-    'Casi no se conocían',
-    'Su nombre completo',
-    'Un boli prestado',
-    'La silla del fondo',
-    'Nadie sabía nada'
-  ]
+  rival: ['Empate para siempre']
 };

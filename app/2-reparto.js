@@ -282,6 +282,13 @@ function cuenta() {
   );
   $('oCer').value = v;
   if ($('oCer').selectedIndex < 0) $('oCer').value = estado.opc.cerebro = 'azar';
+  const pr = estado.opc.prota;
+  $('oPro').replaceChildren(
+    crea('option', { value: 'azar', textContent: 'Alguien de la clase, al azar' }),
+    ...estado.cast.map(c => crea('option', { value: 'p' + c.id, textContent: c.nombre || 'Sin nombre' }))
+  );
+  $('oPro').value = pr;
+  if ($('oPro').selectedIndex < 0) $('oPro').value = estado.opc.prota = 'azar';
 }
 const rellena = n => {
   const u = new Set(estado.cast.map(c => c.nombre)),

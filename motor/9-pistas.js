@@ -4,7 +4,7 @@ Motor.parte(J => {
 
   // ---------- Pistas de cada caso
   J.pista = (kind, title, text, elim, cand, fr) => {
-    const F = J.azar.peso(cand, c => efecto(c, 'pistas'));
+    const F = J.azar.peso(cand, c => efecto(c, 'pistas') * (c === J.prota ? 5 : 1));
     J.estadisticas[F.id].pistas++;
     return { t: 'pista', kind, title, text, elim: elim.map(c => c.id), F, fr };
   };
@@ -114,6 +114,27 @@ Motor.parte(J => {
             )
         ];
       },
+      marca: () => {
+        // lo que le pasó a alguien en otro capítulo le libra de este crimen
+        const l = otros.flatMap(c =>
+          c.marcas.filter(m => m.cap < J.capitulo && Contenido.marcas[m.k].descarta && !J.marca(K, m.k)).map(m => [c, m])
+        );
+        if (!l.length) return [[]];
+        const [c, m] = J.azar.de(l),
+          t = Contenido.marcas[m.k].descarta;
+        return [
+          [c],
+          () =>
+            J.pista(
+              'marca',
+              t[0],
+              J.rellena(t[1].replace('{n}', m.cap), { L: c, X: m.x !== null ? J.clase[m.x] : null }),
+              [c],
+              busca,
+              `${J.nombre(c)} no está en condiciones de hacer algo así`
+            )
+        ];
+      },
       trato: () => {
         const cae = otros.filter(c => J.afinidad(c, V) <= -2);
         return [
@@ -194,8 +215,8 @@ Motor.parte(J => {
       }
     };
     let puestos = 0;
-    const maxF = cand.length > 9 ? 2 : cand.length > 5 ? 1 : 0;
-    for (const k of J.azar.mez(['rasgo', 'numero', 'aptitud', 'trato', 'amor', 'ojo', 'ojo', 'poder'])) {
+    const maxF = cand.length > 9 && !J.grano ? 2 : cand.length > 5 ? 1 : 0;
+    for (const k of ['marca', ...J.azar.mez(['rasgo', 'numero', 'aptitud', 'trato', 'amor', 'ojo', 'ojo', 'poder'])]) {
       if (puestos >= maxF || out.some(p => p.fk === k) || (k === ultF && J.azar.si(0.8))) continue;
       const [cae, hace] = filtros[k](),
         nv = (cae || []).filter(q);
@@ -696,9 +717,9 @@ Motor.parte(J => {
     F.forEach(c => fuera.add(c));
     // --- Coartadas del resto
     let g0 = J.azar.mez(resto());
-    const tam = Math.max(2, Math.min(5, Math.ceil(g0.length / 2)));
+    const tam = J.grano ? 12 : Math.max(3, Math.min(7, Math.ceil(g0.length / 2)));
     if (g0.length > 3 && mec !== 'foto' && fotoUs < 2 && J.azar.si(0.45)) {
-      const g = g0.splice(0, Math.min(8, g0.length));
+      const g = g0.splice(0, g0.length < 12 ? g0.length : 9);
       fotoUs++;
       g.forEach(c => fuera.add(c));
       out.push({
@@ -737,7 +758,13 @@ Motor.parte(J => {
   }
   let ultF = '';
   J.investiga = function* (hoy) {
-    hoy.falsoSospechoso = J.azar.peso(hoy.inocentes, c => efecto(c, 'sospecha'));
+    // La pista falsa apunta a quien escondía algo o ya estaba bajo sospecha. En el juicio se sabrá la verdad.
+    hoy.secreto = J.empenos.filter(z => z.st === 1 && hoy.inocentes.includes(z.A) && hoy.inocentes.length > 2)[0] || null;
+    hoy.falsoSospechoso = J.azar.peso(
+      hoy.inocentes,
+      c => efecto(c, 'sospecha') * (hoy.secreto && hoy.secreto.A === c ? 12 : 1) * (J.marca(c, 'senal') ? 5 : 1)
+    );
+    if (hoy.secreto && hoy.secreto.A !== hoy.falsoSospechoso) hoy.secreto = null;
     hoy.objeto = hoy.falsoSospechoso.tal
       ? Contenido.talentos[hoy.falsoSospechoso.tal].objeto
       : J.azar.de(['un llavero', 'un cuaderno', 'una horquilla', 'un mechero sin gas']);

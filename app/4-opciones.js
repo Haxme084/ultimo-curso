@@ -140,6 +140,16 @@ $('oDir').replaceChildren(
 function ayuda() {
   $('oGuiT').textContent = Contenido.guiones[estado.opc.guion]?.[1] || '';
   $('oDirT').textContent = Contenido.directores[estado.opc.director]?.descripcion || 'Cada uno da órdenes a su manera.';
+  const mira = estado.opc.papel === 'mira';
+  $('oRitT').textContent =
+    estado.opc.ritmo === 'completo'
+      ? 'Más vida diaria, más lutos y más discusiones.'
+      : 'Crimen, juicio y las tramas principales.';
+  $('oPapT').textContent = mira
+    ? 'Otra persona decide y acusa por ti.'
+    : 'Una decisión por capítulo y tu acusación en cada juicio.';
+  $('lPro').hidden = !mira;
+  $('lDec').hidden = mira;
   $('oFalT').textContent =
     estado.opc.fallo === 'muere' ? 'Mueren todos menos la persona culpable.' : 'Paga alguien inocente y quien mató sigue suelto.';
   mascota(0);

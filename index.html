@@ -19,13 +19,16 @@
 <label for="oCer">Cerebro del juego<select id="oCer"></select><small>Con «al azar», ni tú sabrás quién es.</small></label>
 <label for="oGui">Plan de la partida<select id="oGui"></select><small id="oGuiT"></small></label>
 <label for="oDir">Director<select id="oDir"></select><small id="oDirT"></small></label>
+<label for="oRit">Ritmo<select id="oRit"><option value="grano">Al grano</option><option value="completo">Completo</option></select><small id="oRitT"></small></label>
+<label for="oPap">Tu papel<select id="oPap"><option value="decide">Decides y acusas</option><option value="mira">Solo miras</option></select><small id="oPapT"></small></label>
+<label for="oPro" id="lPro">Protagonista<select id="oPro"></select><small>Lleva la historia, pero puede morir o matar. Entonces alguien recoge su cuaderno.</small></label>
 <label for="oDur">Duración<select id="oDur"><option value="corta">Corta: hasta 3 casos</option><option value="clasica">Clásica: hasta 5 casos</option><option value="larga">Larga: hasta 7 casos</option></select></label>
 <label for="oCla">La clase en los juicios<select id="oCla"><option value="facil">Casi siempre acierta</option><option value="tensa">Se equivoca a veces</option><option value="caos">Un desastre</option></select><small>Algunas aptitudes también cuentan.</small></label>
 <label for="oFal">Si el juicio sale mal<select id="oFal"><option value="sigue">La partida sigue</option><option value="muere">Se acaba el juego</option></select><small id="oFalT"></small></label>
 <label for="oRom">Romances<select id="oRom"><option value="no">Sin romances</option><option value="suave">De manita</option><option value="basto">Con descaro</option></select><small>«Con descaro» son líos y pilladas, sin escenas explícitas. Todo el reparto es adulto.</small></label>
 <label for="oFor">Formato de las imágenes<select id="oFor"><option value="auto">Según la pantalla</option><option value="h">Horizontal</option><option value="v">Vertical, para el móvil</option></select></label>
 <label class="ck" for="oTal"><input id="oTal" type="checkbox">Talentos definitivos<small>Cada cual con su escena y su castigo. Las ventajas van aparte, en las aptitudes.</small></label>
-<label class="ck" for="oDec"><input id="oDec" type="checkbox">Mi voto decide el juicio<small>Si acusas mal, condenan a quien tú digas.</small></label>
+<label class="ck" for="oDec" id="lDec"><input id="oDec" type="checkbox">Mi voto decide el juicio<small>Si acusas mal, condenan a quien tú digas.</small></label>
 <label class="ck" for="oTop"><input id="oTop" type="checkbox">Hay un topo<small>Hay diez tipos y no siempre sale.</small></label>
 <label class="ck" for="oGir"><input id="oGir" type="checkbox">Giros<small>Caracteres y talentos que cambian, muertos con sorpresas, noches raras.</small></label>
 <label class="ck" for="oAni"><input id="oAni" type="checkbox">Animaciones<small>Entradas, chispas y sacudidas. Quítalas si tu móvil va justo.</small></label>
@@ -40,10 +43,10 @@
 <div id="barra" class="fil"><button id="bSalir">Volver a la clase</button><strong id="don"></strong><button id="bSon" aria-pressed="true">Sonido: sí</button></div>
 <div id="gr"><div>
 <div id="marco"><canvas id="cv" role="img"></canvas><canvas id="fx" aria-hidden="true"></canvas></div><div id="luz" role="img"></div><p id="cap" aria-live="polite"></p>
-<div id="ctl"><button id="bAtr">Atrás</button><button id="bAuto" aria-pressed="false">Auto</button><button id="bSig" class="go">Siguiente</button></div>
+<div id="ctl"><div id="ops" hidden></div><button id="bAtr">Atrás</button><button id="bAuto" aria-pressed="false">Auto</button><button id="bSig" class="go">Siguiente</button></div>
 <div id="sal" class="fil"><button id="bSalto">Saltar a lo importante</button><button id="bImg">Guardar esta imagen</button><button id="bZc">Imágenes del capítulo</button><button id="bZt">Todas hasta ahora</button><button id="bOtra" hidden>Otra partida con esta clase</button></div>
 </div>
-<aside id="cu"><div id="tb"><button data-t="c">Cuaderno</button><button data-t="r">Relaciones</button><button data-t="h">Historia</button></div><div id="tc"><h2 id="cuT">Cuaderno</h2><p id="cuI" style="font-size:15px;margin-top:6px"></p><ul id="pi"></ul><div id="fi"></div></div><div id="tr" hidden><h2>Quién con quién</h2><label for="rQ" class="vh">Ver a</label><select id="rQ" style="margin-top:10px"></select><div id="rL"></div></div><div id="th2" hidden><h2>Lo que se sabe</h2><div id="hL"></div></div></aside></div>
+<aside id="cu"><div id="tb"><button data-t="c">Cuaderno</button><button data-t="r">Relaciones</button><button data-t="h">Historia</button></div><div id="tc"><h2 id="cuT">Cuaderno</h2><p id="cuI" style="font-size:15px;margin-top:6px"></p><p id="cuB" role="status" hidden></p><div id="pq" hidden></div><ul id="pi"></ul><div id="fi"></div></div><div id="tr" hidden><h2>Quién con quién</h2><label for="rQ" class="vh">Ver a</label><select id="rQ" style="margin-top:10px"></select><div id="rL"></div></div><div id="th2" hidden><h2>Lo que se sabe</h2><div id="hL"></div></div></aside></div>
 <section id="al"><h2>Álbum</h2><div id="ab"></div></section>
 </main><div id="av" role="status" hidden></div>
 <script src="contenido/0-inicio.js"></script>
@@ -60,16 +63,20 @@
 <script src="contenido/juicios.js"></script>
 <script src="contenido/directores.js"></script>
 <script src="contenido/giros.js"></script>
+<script src="contenido/decisiones.js"></script>
 <script src="motor/0-base.js"></script>
 <script src="motor/1-inicio.js"></script>
 <script src="motor/2-relaciones.js"></script>
 <script src="motor/3-textos.js"></script>
 <script src="motor/4-papeles.js"></script>
 <script src="motor/5-historias.js"></script>
+<script src="motor/5-protagonista.js"></script>
+<script src="motor/5-marcas.js"></script>
 <script src="motor/6-prologo.js"></script>
 <script src="motor/7-capitulo.js"></script>
 <script src="motor/7-vida-diaria.js"></script>
 <script src="motor/7-giros.js"></script>
+<script src="motor/7-decisiones.js"></script>
 <script src="motor/8-crimen.js"></script>
 <script src="motor/9-pistas.js"></script>
 <script src="motor/10-juicio.js"></script>

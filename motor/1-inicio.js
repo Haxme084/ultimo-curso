@@ -13,6 +13,7 @@ Motor.parte(J => {
   J.romance = J.cfg.romance === 'no' ? '' : J.cfg.romance || 'basto';
   J.sigueSiFalla = J.cfg.fallo !== 'muere';
   J.hayGiros = J.cfg.giros;
+  J.grano = J.cfg.ritmo !== 'completo'; // «Al grano»: solo crimen, juicio y tramas principales
   const q0 = J.azar.mez(Contenido.queridos),
     s0 = J.azar.mez(Contenido.secretos);
   J.clase.forEach((c, i) => {
@@ -23,7 +24,7 @@ Motor.parte(J => {
   J.caracter = c => Contenido.caracteres[c.pers];
   J.suQuerido = c => c.quer.replace(/^su /, 'mi ');
   J.rellena = (s, m) =>
-    s.replace(/\{([A-Z]{1,2}\d?)(?::([^{}]+))?\}/g, (z, k, g) => {
+    s.replace(/\{([A-Z]{1,2}\d?|t)(?::([^{}]+))?\}/g, (z, k, g) => {
       if (g && k.length === 2 && !m[k] && m[k[0]] && m[k[1]]) {
         const x = [m[k[0]], m[k[1]]],
           [o, a, e] = g.split('|');

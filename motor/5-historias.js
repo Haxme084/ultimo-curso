@@ -27,31 +27,32 @@ Motor.parte(J => {
   J.arcos = [];
   J.yaEnArco = new Map();
   J.libreDeArco = c => (J.yaEnArco.get(c) || 0) < 1;
-  const nArc = Math.max(2, Math.round(J.total / 4));
-  for (let i = 0; i < nArc; i++) {
+  // Pocas historias, pero seguidas: si una se corta, empieza otra
+  J.nuevoArco = () => {
     const a0 = J.azar.peso(
       Contenido.arcos.filter(a => (!a.romance || J.romance) && !J.arcos.some(z => z.a === a)),
       a => (a.romance ? (J.guion === 'pasiones' ? 6 : 1.2) : 1) * (J.vistasAntes.has(huella(a.nombre)) ? 0.35 : 1)
     );
-    const lib = J.clase.filter(J.libreDeArco);
-    if (lib.length < 2 || !a0) break;
+    const lib = J.vivos().filter(J.libreDeArco);
+    if (lib.length < 2 || !a0) return;
     const A1 = J.azar.peso(lib, c => (a0.caracteres && a0.caracteres.includes(c.pers) ? 5 : 1)),
       B1 = J.azar.peso(
         lib.filter(c => c !== A1 && !(a0.romance && J.relacion(A1, c).fam)),
         c => (a0.caracteres && a0.caracteres.includes(c.pers) ? 2 : 1) * (J.relacion(A1, c).a ? 2 : 1)
       );
-    if (!B1) continue;
+    if (!B1) return;
     J.yaEnArco.set(A1, 1);
     J.yaEnArco.set(B1, 1);
     J.arcos.push({ a: a0, A: A1, B: B1, i: 0 });
-  }
+  };
+  for (let i = 0; i < (J.grano ? 2 : 3); i++) J.nuevoArco();
   J.empenos = [];
   {
     const us = J.azar
         .mez(Contenido.empenos)
         .sort((a, b) => J.vistasAntes.has(huella('emp' + a.id)) - J.vistasAntes.has(huella('emp' + b.id))),
       g = J.azar.mez(J.clase.filter(c => c !== J.cerebro && !J.topos.some(t => t.c === c)));
-    for (let i = 0; i < Math.min(5, Math.max(2, Math.round(J.total / 4))) && g[i]; i++) {
+    for (let i = 0; i < (J.grano ? 2 : 3) && g[i]; i++) {
       const a = g[i],
         b = J.azar.peso(
           J.clase.filter(c => c !== a),
