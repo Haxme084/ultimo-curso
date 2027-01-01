@@ -29,7 +29,7 @@ Motor.parte(J => {
       .sort((x, y) => (y.d - x.d) * s)[0];
     return h && h.t;
   };
-  J.esImportante = o => o.p || o.a || o.est || Math.abs(o.v) >= 5; // solo se enseñan las que importan
+  J.esImportante = o => o.p || o.a || o.est || Math.abs(o.v) >= 2.5; // solo se enseñan las que importan
   J.copiaRelaciones = () =>
     (J.fotoRelaciones ||= Object.fromEntries(
       Object.entries(J.relaciones)

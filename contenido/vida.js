@@ -269,7 +269,12 @@ Contenido.vidaTrios = [
 // Conversaciones: [título, dice A, dice B, dice A].
 Contenido.conversaciones = {
   libre: [
-    ['Preguntas de ascensor', '«¿Tú qué es lo primero que vas a hacer al salir?».', '«Abrir una ventana. Y cerrarla. Y abrirla otra vez».', '«Yo iba a decir comer, pero lo tuyo es mejor».'],
+    [
+      'Preguntas de ascensor',
+      '«¿Tú qué es lo primero que vas a hacer al salir?».',
+      '«Abrir una ventana. Y cerrarla. Y abrirla otra vez».',
+      '«Yo iba a decir comer, pero lo tuyo es mejor».'
+    ],
     ['El último mensaje', '«¿Cuál fue el último mensaje que mandaste?».', '«“Ahora te llamo”».', 'No hace falta decir nada más.'],
     ['La lista', '«Si te digo un nombre, ¿me dices si te fías?».', '«Prueba con el tuyo».', '«Muy gracioso». No se lo dice.'],
     ['Insomnio', '«¿Duermes?».', '«Sí».', '«Yo tampoco».'],
@@ -283,7 +288,12 @@ Contenido.conversaciones = {
     ['Silencio incómodo', '«...».', '«...».', '«Pues nada. Un placer, como siempre».'],
     ['Teoría del pan', '«El pan de aquí es de hace una semana».', '«Llevamos dos».', 'Se miran. Mastican más despacio.'],
     ['Precio', '«¿Cuánto pedirías por hacerlo?».', '«¿Hacer qué?».', '«Era broma». Pero ha tardado en decirlo.'],
-    ['La ventana', '«¿Qué crees que hay detrás de los tablones?».', '«Otra ventana con tablones y dos personas preguntándose esto».', '«Te odio. Ahora no puedo no pensarlo».'],
+    [
+      'La ventana',
+      '«¿Qué crees que hay detrás de los tablones?».',
+      '«Otra ventana con tablones y dos personas preguntándose esto».',
+      '«Te odio. Ahora no puedo no pensarlo».'
+    ],
     ['Fobias', '«¿A qué le tienes miedo?».', '«A las palomas».', '«¿Con todo lo que hay aquí?». «Las palomas lo saben».'],
     ['El examen', '«Anoche soñé que tenía examen y no había estudiado».', '«¿Y qué tal?».', '«Me desperté aquí. Casi prefería el examen».'],
     ['Receta', '«Mi madre le echaba canela a todo».', '«¿A todo?».', '«A todo. Hoy mataría por unas lentejas con...». Se tapa la boca. «Es una expresión».'],
@@ -302,7 +312,12 @@ Contenido.conversaciones = {
   ],
   amigos: [
     ['Entre bromas', '«Si me matas, que sea rápido y con buena música».', '«Te mataría con una charla de mi primo sobre hipotecas».', '«Monstruo».'],
-    ['Pacto', '«Prométeme que, si salgo yo sol{A:o|a|e}, no me vas a dar pena».', '«Te voy a dar una pena horrorosa. Me voy a esforzar».', '«Sabía que podía contar contigo».'],
+    [
+      'Pacto',
+      '«Prométeme que, si salgo yo sol{A:o|a|e}, no me vas a dar pena».',
+      '«Te voy a dar una pena horrorosa. Me voy a esforzar».',
+      '«Sabía que podía contar contigo».'
+    ],
     ['El hombro', '«¿Te importa si me apoyo?».', '«Llevas apoyad{A:o|a|e} una hora».', '«Era por educación».'],
     ['Lo que no se dice', '«Oye».', '«Ya».', '«Vale». Y siguen fregando.'],
     ['Hogar', '«Cuando salgamos, te vienes a mi casa».', '«¿Hay sitio?».', '«No. Te vienes igual».'],
@@ -417,26 +432,6 @@ Contenido.lios = {
   ]
 };
 
-// [lugar, descripción]. visual/decorados.js elige el fondo por palabras clave.
-Contenido.zonas = [
-  ['la biblioteca', 'estanterías hasta el techo y una mesa que cojea justo cuando apoyas el codo'],
-  ['el gimnasio', 'colchonetas del siglo pasado y un marcador que siempre va 0 a 0'],
-  ['la cocina', 'los cuchillos están ordenados por tamaño. Nadie quiere comentarlo'],
-  ['el laboratorio', 'un cartel pone «no beber». Debajo hay cercos de vaso'],
-  ['el teatro', 'butacas de terciopelo, focos y un telón demasiado pesado'],
-  ['la piscina cubierta', 'agua tibia, eco y una silla de socorrista vacía'],
-  ['la sala de música', 'un piano que suena solo una vez al día, a las 03:14'],
-  ['la azotea', 'una cúpula de cristal irrompible. Lo han comprobado con una silla'],
-  ['el invernadero', 'plantas que crecen un poco cada vez que dejas de mirarlas'],
-  ['la enfermería', 'tres camas y un esqueleto con bufanda'],
-  ['los recreativos', 'una máquina de gancho que no suelta un premio ni a tiros'],
-  ['el taller', 'herramientas a mansalva y ni un solo casco'],
-  ['el archivo', 'expedientes de toda la clase con páginas arrancadas'],
-  ['el observatorio', 'un telescopio que apunta a un cielo que parece pintado'],
-  ['la lavandería', 'doce lavadoras y once calcetines sueltos'],
-  ['la torre del campanario', 'la campana más grande que nadie ha visto, y ninguna cuerda']
-];
-
 // A quién echa de menos cada cual.
 Contenido.queridos = [
   'su abuela Carmen',
@@ -451,7 +446,7 @@ Contenido.queridos = [
   'su sobrino de cuatro años',
   'su pareja',
   'su tía Puri',
-  'su hijo de meses',
+  'su primo pequeño',
   'su vecina de toda la vida',
   'su tortuga, Turbo'
 ];
@@ -482,4 +477,62 @@ Contenido.secretos = [
   'sabe quién rompió la vidriera del pueblo',
   'devolvió un perro a la perrera a los tres días',
   'se inventó una enfermedad para no ir a un examen'
+];
+
+// Ratos cortos: se usan para que todo el mundo se relacione. Misma forma que Contenido.diario, en una sola frase.
+Contenido.ratos = [
+  ['{A} y {B} hacen guardia y se les pasa la noche hablando.', 3, 'la noche de guardia'],
+  ['{A} le da su postre a {B} sin que nadie lo vea.', 3, 'aquel postre'],
+  ['{A} le tapa con una manta a {B}, que finge dormir.', 3, 'la manta'],
+  ['{A} defiende a {B} delante del grupo entero.', 4, 'cuando dio la cara'],
+  ['{A} y {B} encuentran chocolate y no se lo dicen a nadie.', 3, 'el chocolate escondido'],
+  ['{A} le enseña a {B} a silbar. Ya no hay quien les pare.', 2, 'las clases de silbido'],
+  ['{A} se ríe tanto con {B} que les mandan callar.', 3, 'aquel ataque de risa'],
+  ['{A} le cuenta a {B} algo que no sabe nadie más.', 4, 'aquel secreto'],
+  ['{B} tiene un mal día. {A} se sienta al lado y no dice nada.', 3, 'aquel silencio'],
+  ['{A} y {B} inventan un juego con cuatro cucharas.', 2, 'el juego de las cucharas'],
+  ['{A} le arregla los zapatos a {B} con cinta.', 2, 'los zapatos arreglados'],
+  ['{A} y {B} ganan al resto a las cartas haciendo trampas.', 3, 'las trampas a las cartas'],
+  ['{A} aprende a hacer el plato favorito de {B}. Le sale fatal. {B} repite.', 3, 'aquella cena horrible'],
+  ['{A} ayuda a {B} a escribir una carta a casa.', 3, 'la carta a casa'],
+  ['{A} y {B} juran no votarse nunca.', 4, 'el pacto de no votarse'],
+  ['{A} encuentra la pulsera que había perdido {B}.', 3, 'la pulsera perdida'],
+  ['{A} espera a {B} para no desayunar sin compañía.', 2, 'los desayunos'],
+  ['{A} se queda con {B} cuando se va la luz.', 3, 'el apagón'],
+  ['{A} le presta su chaqueta a {B}. No la vuelve a ver, y le da igual.', 2, 'la chaqueta'],
+  ['{A} y {B} descubren que les gusta la misma canción horrible.', 2, 'la canción horrible'],
+  ['{A} le corta la fiebre a {B} a base de paños y paciencia.', 4, 'la noche de la fiebre'],
+  ['{A} le enseña a {B} a pelear, por si acaso.', 3, 'las clases de defensa'],
+  ['{A} pide perdón a {B} antes de que se entere de por qué.', 2, 'el perdón por adelantado'],
+  ['{A} y {B} planean abrir un bar cuando salgan.', 3, 'lo del bar'],
+  ['{A} abraza a {B} sin venir a cuento. Hacía falta.', 3, 'el abrazo'],
+  ['{A} y {B} se prometen avisarse si uno de los dos tiene miedo.', 3, 'la promesa'],
+  ['{A} le guarda sitio a {B} en la cena, y se nota.', 2, 'el sitio guardado'],
+  ['{A} le lee a {B} hasta que se duerme.', 3, 'las lecturas'],
+  ['{A} se lleva la bronca que era para {B}.', 4, 'aquella bronca'],
+  ['{A} y {B} empiezan a hablar a la vez y ya no paran.', 2, 'la primera charla'],
+  ['{A} se come la cena de {B} y lo niega con la boca llena.', -3, 'la cena robada'],
+  ['{A} llama cobarde a {B} delante de todos.', -4, 'lo de cobarde'],
+  ['{A} registra el cuarto de {B} «por seguridad».', -4, 'el registro'],
+  ['{A} cuenta un secreto de {B} en la mesa.', -5, 'el secreto contado'],
+  ['{A} no le abre la puerta a {B} en plena noche.', -4, 'la puerta cerrada'],
+  ['{A} se burla de cómo habla {B}. Nadie se ríe.', -3, 'las burlas'],
+  ['{A} acusa a {B} de robar. El objeto estaba en su propio bolsillo.', -4, 'la acusación falsa'],
+  ['{A} se queda la mejor cama. Era de {B}.', -3, 'lo de la cama'],
+  ['{A} propone votar a {B}, «de prueba».', -5, 'el voto de prueba'],
+  ['{A} empuja a {B} en la cola y no pide perdón.', -3, 'el empujón'],
+  ['{A} deja a {B} con todo por fregar. Otra vez.', -3, 'los platos'],
+  ['{A} imita a {B} sin saber que está detrás.', -3, 'la imitación'],
+  ['{A} rompe una foto de {B} en una discusión.', -5, 'la foto rota'],
+  ['{A} no le habla a {B} desde ayer y {B} no sabe por qué.', -3, 'el silencio de ayer'],
+  ['{A} se ríe cuando {B} llora.', -5, 'aquella risa'],
+  ['{A} miente sobre {B} para librarse de un turno.', -3, 'la mentira del turno'],
+  ['{A} y {B} se gritan por una tontería y ya no era una tontería.', -4, 'los gritos'],
+  ['{A} escupe en el plato de {B}. {B} lo ha visto.', -5, 'lo del plato'],
+  ['{A} le esconde las medicinas a {B} «de broma».', -5, 'la broma de las medicinas'],
+  ['{A} decide por {B} sin preguntar.', -3, 'decidir sin preguntar'],
+  ['{A} mira a {B} demasiado tiempo y {B} no aparta la mirada.', 3, 'aquella mirada', 1],
+  ['{A} y {B} se cogen la mano debajo de la mesa.', 4, 'la mano bajo la mesa', 1],
+  ['{A} ensaya delante del espejo lo que le va a decir a {B}.', 3, 'aquel ensayo', 1],
+  ['{A} se pone la camiseta de {B} «por error».', 3, 'la camiseta', 1]
 ];

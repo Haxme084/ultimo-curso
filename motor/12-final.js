@@ -12,11 +12,14 @@ Motor.parte(J => {
         'escena',
         'negro',
         'La sala de control',
-        `${J.vivos().length > 5 ? 'Quienes quedan' : J.enumera(J.vivos())} encuentran una puerta sin pomo detrás del campanario. Dentro hay pantallas y una silla todavía caliente.`,
+        `${J.vivos().length > 5 ? 'Quienes quedan' : J.enumera(J.vivos())} encuentran una puerta escondida en ${J.azar.de(J.zonasAbiertas)[0]}. Detrás hay pantallas: desde aquí se ha controlado todo.`,
         { who: J.vivos().slice(0, 3) }
       );
     for (const x of J.papeles.splice(0, J.grano ? 1 : 2))
-      yield J.lamina('archivo', 'papel', x[0], x[1], { who: [J.azar.de(J.vivos())], lore: 1 });
+      yield J.lamina('archivo', 'papel', x[0], J.rellena(x[1], { A: J.azar.de(J.vivos()) }), {
+        who: [J.azar.de(J.vivos())],
+        lore: 1
+      });
     let bienF2 = null;
     if (J.cerebro) {
       const oculto = !!J.cerebro.fin,
@@ -72,7 +75,7 @@ Motor.parte(J => {
       J.aciertoFinal = pick ? pick === J.cerebro : null;
       const det =
         J.prota && hb.includes(J.prota) ? J.prota : J.azar.peso(hb.length ? hb : busca, c => 1 + J.estadisticas[c.id].pistas);
-      yield J.conversacion('rojo', 'La acusación final', [
+      yield J.conversacion('rojo', 'La última acusación', [
         [det, J.rellena(J.frase(det, 'a'), { H: W }) + ` Señala a ${J.nombre(W)}.`],
         !oculto || W !== J.cerebro ? [W, J.rellena(J.frase(W, 'n'), { K: W })] : null
       ]);
@@ -113,9 +116,28 @@ Motor.parte(J => {
                   : '«Tú y yo éramos colegas».'
             ]
           : [viv[0], '«Comías con nosotros. Todos los días. Nos pasabas la sal».'],
-        [J.cerebro, am ? '«Eso no estaba en el plan». Tarda demasiado en decirlo.' : '«Alguien tenía que pasarla».'],
+        [
+          J.cerebro,
+          am
+            ? J.azar.de([
+                '«Eso no estaba en el plan». Tarda demasiado en decirlo.',
+                '«Tú eras lo único que no quería perder».',
+                '«Hubo días en que se me olvidaba por qué os tenía aquí».',
+                '«No me mires así. Así, no».',
+                '«Intenté que no te tocara. Tres veces».'
+              ])
+            : '«Alguien tenía que pasarla».'
+        ],
         eno
-          ? [eno, '«Sabía que me caías mal por algo».']
+          ? [
+              eno,
+              J.azar.de([
+                '«Sabía que me caías mal por algo».',
+                '«Lo dije el primer día. Nadie me hizo caso».',
+                '«Ahora entiendo por qué tenías respuesta para todo».',
+                '«Tantas noches vigilándote y no lo vi».'
+              ])
+            ]
           : mu && otro
             ? [otro, `«Por ${J.nombre(mu)}. Por cada persona que falta en esta sala».`]
             : null,
@@ -200,7 +222,8 @@ Motor.parte(J => {
       'escena',
       fin === 'desesperacion' ? 'negro' : 'dia',
       Contenido.finales[fin][0],
-      J.rellena(Contenido.finales[fin][1], { S: S || q[0] }) + (S && S.debe ? ` «Se lo debía a ${J.nombre(S.debe)}».` : ''),
+      J.rellena(Contenido.finales[fin][1], { S: S || q[0], F: J.mapa.salida }) +
+        (S && S.debe ? ` «Se lo debía a ${J.nombre(S.debe)}».` : ''),
       { who: S ? [S] : q.slice(0, 3) }
     );
     if (S) {
@@ -239,7 +262,13 @@ Motor.parte(J => {
     }[tipo];
     const sub = J.pule(
       {
-        supervivientes: 'Salen por la puerta grande y sin mirar atrás.',
+        supervivientes: J.azar.de([
+          'Salen por la puerta grande y sin mirar atrás.',
+          'Nadie habla hasta que dejan de ver el edificio.',
+          'Cuentan cuántos son. Lo cuentan dos veces.',
+          'Salen de la mano, por si acaso.',
+          'Prometen verse cada año. Lo van a cumplir.'
+        ]),
         culpable: 'El crimen perfecto existía.',
         cerebro: 'El curso que viene, más.',
         nadie: 'Campano vuelve a dar la hora.'
@@ -267,6 +296,7 @@ Motor.parte(J => {
         oculto: J.culpableEnganado ? J.culpableEnganado.id : null,
         guion: Contenido.guiones[J.guion][0],
         director: J.director.nombre,
+        mapa: J.mapa.nombre,
         hist: J.sorpresas.map(([c, t]) => [c.id, J.pule(t)]),
         bien: ent
           .filter(x => x.p || x.v >= 3 || (x.est && x.v > 0))
@@ -287,7 +317,7 @@ Motor.parte(J => {
         protas: J.protas.map(([c, n]) => [c.id, n]),
         fines: J.clase.map(c => ({ id: c.id, fin: c.fin, gana: !!c.gana, mm: c === J.cerebro }))
       };
-    yield J.lamina('orla', 'papel', J.cfg.nombre || 'Academia Campanario', 'Orla del curso', { fines: res.fines });
-    yield J.lamina('resumen', 'papel', 'Resumen del curso', J.cfg.nombre || 'Academia Campanario', { res, fin: 1 });
+    yield J.lamina('orla', 'papel', J.sitio, 'Orla del curso', { fines: res.fines });
+    yield J.lamina('resumen', 'papel', 'Resumen del curso', J.sitio, { res, fin: 1 });
   }
 });

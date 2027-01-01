@@ -178,6 +178,26 @@
     c.stroke();
     if (o.luz !== 0 && w >= 170 && Lamina.clase[id] && Lamina.clase[id].tal)
       luz0(c, id, x + k + 34, y + 38, Math.min(36, w * 0.11), !Lamina.estado[id], 0);
+    if (Lamina.protagonista === id && w >= 60) {
+      const r = Math.max(12, Math.min(32, w * 0.1));
+      distintivo(c, x + w - r * 0.9, y + r * 0.9, r);
+    }
+  }
+  // Estrella: esta persona lleva la historia
+  function distintivo(c, x, y, r) {
+    c.fillStyle = Lamina.color.tinta;
+    c.beginPath();
+    c.arc(x, y, r * 1.25, 0, 7);
+    c.fill();
+    c.fillStyle = Lamina.color.laton;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        q = i % 2 ? r * 0.45 : r;
+      c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+    }
+    c.closePath();
+    c.fill();
   }
   // Otras formas de enseñar a la gente: viñeta a sangre, polaroid y medallón
   Lamina.vineta = (c, id, pts, o = {}) => {
@@ -202,6 +222,10 @@
       c.strokeStyle = Lamina.color.tinta;
       c.lineWidth = 3;
       c.stroke();
+      if (Lamina.protagonista === id) {
+        const mx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
+        distintivo(c, mx, Math.max(46, y + 46), 30);
+      }
     });
   };
   Lamina.polaroid = (c, id, x, y, w, rot, o = {}) => {
@@ -235,7 +259,7 @@
     Lamina.anima(c, 'foto', x - r, y - r, r * 2, r * 2, () => {
       c.fillStyle = o.sombra || Lamina.color.tinta;
       c.beginPath();
-      c.arc(x + 8, y + 10, r + 6, 0, 7);
+      c.arc(x + Math.min(8, r * 0.14), y + Math.min(10, r * 0.18), r + Math.min(6, r * 0.1), 0, 7);
       c.fill();
       c.save();
       c.beginPath();
@@ -248,6 +272,7 @@
       c.beginPath();
       c.arc(x, y, r, 0, 7);
       c.stroke();
+      if (Lamina.protagonista === id && r > 20) distintivo(c, x + r * 0.72, y + r * 0.72, Math.max(8, r * 0.26));
       c.strokeStyle = o.aro || Lamina.color.laton;
       c.lineWidth = Math.max(3, r * 0.035);
       c.beginPath();

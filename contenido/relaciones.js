@@ -2,10 +2,12 @@
 // Huecos: {A}, {B}, {C} son personas; {V} la víctima; {K} quien mata; {H} a quien se acusa.
 // Género: {A:o|a|e} escribe la letra según sea él, ella o elle. {AB:os|as|es} concuerda con dos personas.
 
-// Se conocían de antes. fondo: la verdad que sale más tarde. No cambies el orden: las partidas lo usan; añade al final.
+// Se conocían de antes. {A} es la persona mayor de las dos. edad: min (las dos), mayor (una), dif (años de diferencia), max (diferencia máxima).
+// Solo cuenta si las edades importan. fondo: la verdad que sale más tarde. No cambies el orden: las partidas lo usan; añade al final.
 Contenido.previas = [
   {
     que: 'Amistad de la infancia',
+    edad: { max: 4 },
     como: 'Crecieron en la misma calle y se saben el teléfono de casa del otro.',
     afinidad: 5,
     fondo: 'De niños rompieron algo juntos y solo castigaron a {A}. {B} nunca lo confesó. Lleva quince años siendo muy buena persona con {A} por eso.'
@@ -19,6 +21,7 @@ Contenido.previas = [
   },
   {
     que: 'Ex',
+    edad: { max: 12 },
     como: 'Lo dejaron hace un año. Por mensaje. Con faltas de ortografía.',
     afinidad: -3,
     romance: true,
@@ -26,12 +29,14 @@ Contenido.previas = [
   },
   {
     que: 'Compartían piso',
+    edad: { min: 20 },
     como: 'Dos años de convivencia. Aún se deben la factura del gas.',
     afinidad: 1,
     fondo: 'El gas lo pagó {A}. También el alquiler de tres meses, cuando {B} se quedó sin trabajo. {B} cree que fue un error del banco.'
   },
   {
     que: 'Rivales',
+    edad: { max: 3 },
     como: 'Llevan desde los doce años quedando segundo por culpa del otro.',
     afinidad: -3,
     fondo: '{A} se dejó ganar una vez, la que de verdad contaba. {B} lo sabe desde el primer día y no se lo perdona.'
@@ -50,6 +55,7 @@ Contenido.previas = [
   },
   {
     que: 'Un verano',
+    edad: { max: 4 },
     como: 'Se conocieron en un campamento y no volvieron a escribirse. Hasta hoy.',
     afinidad: 3,
     romance: true,
@@ -57,7 +63,8 @@ Contenido.previas = [
   },
   {
     que: 'Jefe y becario',
-    como: 'Uno firmaba los contratos. El otro hacía los cafés.',
+    edad: { mayor: 27, dif: 6 },
+    como: '{A} era quien firmaba los contratos. {B} hacía los cafés.',
     afinidad: -2,
     fondo: 'El proyecto que hizo famos{A:o|a|e} a {A} era de {B}. Los dos lo saben. Esperan a que lo diga el otro.'
   },
@@ -69,13 +76,15 @@ Contenido.previas = [
   },
   {
     que: 'Hermanos',
-    como: 'Mismos padres, misma habitación hasta los diecinueve. Uno de los dos firmó la inscripción del otro sin avisar.',
+    edad: { max: 15 },
+    como: 'Mismos padres, misma habitación toda la vida. {A} apuntó a {B} a este viaje sin avisar.',
     afinidad: 4,
     familia: true,
     fondo: '{A} inscribió a {B} para alejarle de alguien peligroso de fuera. Pensaba que aquí estaría a salvo.'
   },
   {
     que: 'Mellizos',
+    edad: { max: 0 },
     como: 'Nacieron con once minutos de diferencia y todavía discuten quién llegó primero.',
     afinidad: 6,
     familia: true,
@@ -83,6 +92,7 @@ Contenido.previas = [
   },
   {
     que: 'Hermanastros',
+    edad: { max: 15 },
     como: 'Se conocieron en una boda que ninguno quería. Les sentaron juntos.',
     afinidad: -2,
     familia: true,
@@ -90,6 +100,7 @@ Contenido.previas = [
   },
   {
     que: 'Ex que siguen quedando',
+    edad: { min: 18 },
     como: 'Rompieron tres veces. La última fue ayer, o eso creen.',
     afinidad: 2,
     romance: true,
@@ -97,24 +108,28 @@ Contenido.previas = [
   },
   {
     que: 'Compañeros de atraco',
+    edad: { min: 22 },
     como: 'Un trabajo, hace años. Salió bien. Uno de los dos no cobró.',
     afinidad: -1,
     fondo: 'Quien no cobró fue {A}. Le dio su parte a la familia del vigilante. {B} acaba de enterarse.'
   },
   {
     que: 'Médico y paciente',
-    como: 'Uno le salvó la vida al otro. No le ha dicho lo que vio en el informe.',
+    edad: { mayor: 28 },
+    como: '{A} le salvó la vida a {B} en un hospital. No le ha contado lo que vio en el informe.',
     afinidad: 3,
     fondo: 'El informe decía que a {B} le quedaba poco. Era de otra persona. {A} se dio cuenta ayer y no sabe cómo contarlo.'
   },
   {
     que: 'Testigos de lo mismo',
+    edad: { min: 18 },
     como: 'Vieron un accidente y declararon cosas distintas.',
     afinidad: -3,
     fondo: '{A} mintió para proteger a {B}: era {B} quien conducía.'
   },
   {
     que: 'Comprometidos',
+    edad: { min: 24 },
     como: 'Se casaban en primavera. Ya estaban pagadas las croquetas.',
     afinidad: 6,
     romance: true,
@@ -122,6 +137,7 @@ Contenido.previas = [
   },
   {
     que: 'El casi',
+    edad: { max: 12 },
     como: 'Hubo un tren, una estación y uno de los dos no apareció.',
     afinidad: 1,
     romance: true,
@@ -129,10 +145,64 @@ Contenido.previas = [
   },
   {
     que: 'Tutor y tutelado',
-    como: 'Uno se hizo cargo del otro cuando no quedaba nadie más.',
+    edad: { mayor: 32, dif: 12 },
+    como: '{A} se hizo cargo de {B} cuando no quedaba nadie más.',
     afinidad: 5,
     familia: true,
     fondo: '{A} conoció a la familia de {B} mucho antes de aquello. Y tuvo algo que ver con que faltara.'
+  },
+  {
+    que: 'Le copió el examen',
+    edad: { max: 3 },
+    como: '{B} copió el examen de {A}. Castigaron a {A}.',
+    afinidad: -3,
+    fondo: 'Quien se chivó fue {A}, sin querer. Prefirió cargar con el castigo a confesarlo.'
+  },
+  {
+    que: 'Mismo equipo',
+    edad: { max: 4 },
+    como: 'Jugaron tres años juntos. {A} falló el último penalti y {B} no le ha vuelto a pasar el balón.',
+    afinidad: -1,
+    fondo: '{A} falló a propósito. El otro equipo tenía ingresada a su entrenadora.'
+  },
+  {
+    que: 'Vecinos de arriba y abajo',
+    como: 'Se conocen por los golpes en el techo. Nunca se habían visto la cara.',
+    afinidad: 1,
+    fondo: 'Cuando los padres de {B} gritaban, {A} ponía la música alta para que {B} no los oyera.'
+  },
+  {
+    que: 'El mismo autobús',
+    como: 'Cogieron el mismo autobús cuatro años. Se saben los horarios, no los nombres.',
+    afinidad: 2,
+    fondo: '{A} se bajaba tres paradas después de la suya para no acabar la conversación.'
+  },
+  {
+    que: 'Dejaron de hablarse',
+    edad: { max: 3 },
+    como: 'Eran inseparables hasta que {A} se cambió de grupo. Nadie explicó nada.',
+    afinidad: -3,
+    fondo: '{A} se fue porque amenazaron con ir a por {B} si seguían juntos.'
+  },
+  {
+    que: 'Le daba clases',
+    como: '{A} le daba clases particulares a {B}. Aprobó. No le dio las gracias.',
+    afinidad: 1,
+    fondo: '{B} suspendía a propósito para que no se acabaran las clases.'
+  },
+  {
+    que: 'Elecciones de clase',
+    edad: { max: 3 },
+    como: '{A} y {B} se presentaron a delegado. Ganó {A} por un voto.',
+    afinidad: -2,
+    fondo: 'El voto que decidió las elecciones fue el de {B}. Votó a {A}.'
+  },
+  {
+    que: 'Le mentía por internet',
+    edad: { max: 6 },
+    como: '{A} habló seis meses con {B} con un nombre falso. {B} acaba de atar cabos.',
+    afinidad: -3,
+    fondo: 'Empezó como una broma. {A} siguió porque era la única persona que le escuchaba.'
   }
 ];
 
@@ -478,25 +548,28 @@ Contenido.empenos = [
   {
     id: 'comida',
     titulo: 'La comida que faltaba',
-    indicio: 'Alguien roba comida por la noche. Hay un rastro de migas hasta la puerta de {A}. {A} no da explicaciones y adelgaza.',
-    verdad: '{B} sigue el rastro. {A} no se come nada: lo guarda, contado por días, para el momento en que el director cierre la cocina. Hay una ración por persona.',
+    indicio: 'Falta comida cada noche y las migas llegan hasta la puerta de {A}. Cuando le preguntan, {A} se enfada.',
+    verdad:
+      '{B} sigue el rastro. {A} no se come nada: lo guarda, contado por días, para el momento en que el director cierre la cocina. Hay una ración por persona.',
     afinidad: 3,
     motivo: '{V} encontró la comida escondida de {K} y empezó a repartirla a su antojo. {K} llevaba semanas pasando hambre para que hubiera para todos.',
-    siMuere: 'Detrás de la cama de {A} hay comida para un mes, repartida en bolsas con nombre. En la suya solo hay una galleta.'
+    siMuere: 'Detrás de la cama de {A} hay comida repartida en bolsas con vuestros nombres. Para sí solo había guardado una galleta.'
   },
   {
     id: 'hija',
+    edad: { min: 28 },
     titulo: 'Un cumpleaños',
-    indicio: '{A} pregunta cada día la fecha. Y cada día se enfada con quien le contesta.',
+    indicio: '{A} pregunta cada día qué fecha es. Está esperando un día concreto y no quiere decir cuál.',
     verdad: 'El martes cumple años su hija. {A} no había contado que tenía una hija. {B} organiza una tarta para alguien que no la va a probar.',
     afinidad: 3,
-    motivo: 'Faltaban tres días para el cumpleaños de la hija de {K}. Había prometido que estaría. {V} solo era la puerta más cercana.',
+    motivo:
+      'Faltaban tres días para el cumpleaños de la hija de {K}, y le había prometido estar. Para salir tenía que morir alguien. {V} era quien dormía más cerca.',
     siMuere: 'En el calendario de {A} solo hay un día marcado. Al lado, un dibujo con cera de alguien muy pequeño.'
   },
   {
     id: 'enfermo',
     titulo: 'Las pastillas',
-    indicio: '{A} tose en la almohada y dice que es el polvo. No hay polvo.',
+    indicio: '{A} tose a escondidas y dice que es un resfriado. Alguien ha visto sangre en su pañuelo.',
     verdad: '{B} encuentra los botes vacíos. A {A} le queda poco tiempo, con academia o sin ella. Por eso se ofrece siempre a entrar primero.',
     afinidad: 3,
     motivo: 'A {K} le quedaban semanas. Quería gastarlas fuera, viendo el mar. {V} tenía toda la vida por delante, y {K} no se lo supo perdonar.',
@@ -505,8 +578,9 @@ Contenido.empenos = [
   {
     id: 'venganza',
     titulo: 'El apellido',
-    indicio: '{A} reacciona raro cada vez que alguien dice el apellido de {B}. Lo escribe. Lo tacha.',
-    verdad: 'La familia de {B} arruinó a la de {A}. {A} entró para vengarse. Lleva semanas desayunando enfrente y ya no le sale odiar. «Podrías haber sido peor persona», le reprocha.',
+    indicio: '{A} ya conocía el apellido de {B} antes de llegar. No se lo ha contado a nadie.',
+    verdad:
+      'La familia de {B} arruinó a la de {A}. {A} entró para vengarse. Lleva semanas desayunando enfrente y ya no le sale odiar. «Podrías haber sido peor persona», le reprocha.',
     afinidad: 2,
     motivo: 'La familia de {V} arruinó a la de {K}. {K} entró a este curso para eso. Dudó muchas veces. Esa noche, no.',
     siMuere: 'En el cuaderno de {A} hay un plan de venganza contra la familia de {B}. En la última hoja: «no puedo. Me guarda sitio».'
@@ -514,8 +588,8 @@ Contenido.empenos = [
   {
     id: 'escritor',
     titulo: 'Notas al margen',
-    indicio: '{A} apunta lo que dice cada persona. Cierra el cuaderno si alguien se acerca.',
-    verdad: '{B} se lo quita y lo lee. No son informes: {A} escribe la versión en la que todo el mundo sale vivo. A {B} le ha puesto una casa con jardín.',
+    indicio: '{A} apunta en un cuaderno todo lo que hacéis. Si alguien se acerca, lo cierra.',
+    verdad: '{B} lee el cuaderno. No son informes: {A} escribe una historia en la que todos salen vivos.',
     afinidad: 4,
     motivo: '{V} leyó en alto el cuaderno de {K}, con vocecita. Era el único sitio donde {K} tenía a todo el mundo a salvo.',
     siMuere: 'En el cuaderno de {A}, la clase entera llega viva al verano. {A} se había dejado para el final y no le dio tiempo.'
@@ -523,61 +597,62 @@ Contenido.empenos = [
   {
     id: 'culpa',
     titulo: 'Dos camas hechas',
-    indicio: '{A} hace cada mañana una cama que no usa nadie.',
-    verdad: 'Es la cama de quien debía estar en su lugar. {A} se coló en el curso con su plaza. Le salvó sin querer y nunca le ha podido preguntar si se lo agradece. {B} le ayuda a remeter la sábana.',
+    indicio: '{A} prepara cada mañana una cama de más. Dice que es costumbre. Miente.',
+    verdad: 'Esa cama es de otra persona: {A} se coló en el grupo con su plaza y le salvó sin querer. {B} le ayuda a hacerla.',
     afinidad: 2,
-    motivo: '{V} averiguó que {K} ocupaba la plaza de otra persona e iba a contarlo. Al director le encantan las correcciones.',
+    motivo: '{V} descubrió que {K} ocupaba la plaza de otra persona e iba a contárselo al director.',
     siMuere: 'La plaza de {A} estaba a otro nombre. Alguien, ahí fuera, está vivo por eso y no lo sabe.'
   },
   {
     id: 'prueba',
     titulo: 'Once pestillos',
-    indicio: '{A} cierra once pestillos por la noche. Su puerta tiene uno. Los otros diez los ha puesto por fuera, en las puertas de los demás.',
-    verdad: '«Si empiezo yo, quiero que podáis encerraros», explica {A}. Le ha dado la llave maestra a {B}. «Porque tú sí la usarías».',
+    indicio: '{A} ha puesto cerrojos por fuera en las puertas de los demás. No explica por qué.',
+    verdad: '«Si algún día pierdo la cabeza, quiero que podáis encerraros», explica {A}. Le da la llave maestra a {B}.',
     afinidad: 2,
-    motivo: '{K} tenía miedo de sí mism{K:o|a|e} desde el primer día y lo avisó. {V} se rio y dejó la puerta abierta.',
+    motivo: '{K} había avisado de que a veces perdía el control y pidió que se encerraran de noche. {V} se rio y dejó la puerta abierta.',
     siMuere: '{A} había puesto un pestillo en cada puerta menos en la suya.'
   },
   {
     id: 'mascota',
     titulo: 'El ruido del armario',
-    indicio: 'Se oyen arañazos en el armario de {A}. «Son las tuberías», dice. No pasan tuberías por ahí.',
-    verdad: 'Es un gatito. Entró por el conducto: significa que hay una salida, del tamaño de un gatito. {A} no lo contó para que nadie lo usara de mensajero. {B} le pone nombre: Recreo.',
+    indicio: 'Se oyen arañazos dentro del armario de {A}. Dice que son las tuberías. Por ahí no pasan tuberías.',
+    verdad: 'En el armario hay un gatito. Entró por un conducto, así que existe una salida, aunque muy pequeña. {B} le pone nombre: Recreo.',
     afinidad: 3,
-    motivo: '{V} quería soltar por el conducto al gatito de {K} con un mensaje. Por ahí hay aspas. {K} se lo explicó a gritos y luego no gritó más.',
+    motivo: '{V} quería meter al gatito de {K} por el conducto con un mensaje atado. Por ahí hay aspas. Discutieron a gritos y {K} perdió la cabeza.',
     siMuere: 'En el armario de {A} hay un gatito dormido encima de su chaqueta. Toda la clase se turna para cuidarlo.'
   },
   {
     id: 'mapa',
     titulo: 'Paseos contados',
-    indicio: '{A} camina de noche y cuenta en voz baja. Llega a 212 y vuelve a empezar.',
-    verdad: '{A} está midiendo la academia. Por fuera tendría que ser más pequeña. Falta una habitación. {B} sujeta el otro extremo del hilo.',
+    indicio: '{A} recorre los pasillos de noche contando pasos. Busca algo y no quiere ayuda.',
+    verdad: '{A} está midiendo el edificio: por dentro es más pequeño que por fuera. Falta una habitación. {B} se ofrece a buscarla.',
     afinidad: 2,
-    motivo: '{K} había encontrado la habitación que falta. {V} también, y quería entrar antes que el resto, sin decírselo a nadie.',
-    siMuere: 'Los mapas de {A} están completos salvo por un cuadrado en blanco. Pone: «aquí respira alguien».'
+    motivo: '{K} había encontrado la habitación secreta. {V} también, y pensaba escaparse por allí sin avisar a nadie.',
+    siMuere: 'El plano de {A} está casi terminado. Falta una habitación, y al lado pone: «aquí vive alguien».'
   },
   {
     id: 'lengua',
     titulo: 'Una palabra por día',
-    indicio: '{A} habla raro cuando se cansa. Le salen palabras que no son de ningún sitio.',
-    verdad: '{A} aprendió el idioma de la clase en el avión. Lleva semanas riéndose de chistes que no entiende para no estar sol{A:o|a|e}. {B} empieza a explicárselos.',
+    indicio: 'Cuando se cansa, {A} suelta palabras en otro idioma. Dice que las ha oído en una película.',
+    verdad:
+      '{A} aprendió el idioma de la clase en el avión. Lleva semanas riéndose de chistes que no entiende para no estar sol{A:o|a|e}. {B} empieza a explicárselos.',
     afinidad: 3,
-    motivo: '{K} entendió mal una frase de {V}. Una sola. La entendió como una amenaza.',
+    motivo: '{K} entendió mal una frase de {V}, en un idioma que no es el suyo. La entendió como una amenaza de muerte.',
     siMuere: 'Bajo la almohada de {A} hay una libreta con palabras: «colega», «movida», «quédate».'
   },
   {
     id: 'promesa',
     titulo: 'No levanta la mano',
-    indicio: 'Le provocan, le empujan y {A} no se defiende. Se mete las manos en los bolsillos.',
+    indicio: 'A {A} le empujan y no se defiende. Esconde los puños en los bolsillos, como si tuviera miedo de sí mism{A:o|a|e}.',
     verdad: '{A} hizo daño a alguien una vez. Mucho. Prometió no volver a cerrar el puño. {B} se pone delante la siguiente vez que alguien le empuja.',
     afinidad: 3,
-    motivo: '{K} había prometido no volver a cerrar el puño. {V} lo sabía y apostó a que no aguantaría. Ganó la apuesta.',
+    motivo: '{K} había prometido no volver a pegar a nadie. {V} se pasó días provocándole para ver si aguantaba.',
     siMuere: '{A} no se defendió. Había hecho una promesa y la cumplió hasta el final.'
   },
   {
     id: 'ganar',
     titulo: 'Premio en efectivo',
-    indicio: '{A} pregunta demasiado por lo que se lleva quien se gradúa. En céntimos.',
+    indicio: '{A} pregunta demasiado por el dinero que se lleva quien se gradúa.',
     verdad: 'No es avaricia: {A} debe el tratamiento de un hermano. Cada euro tiene nombre. {B} le firma un papel: «si salgo yo, la mitad es suya».',
     afinidad: 2,
     motivo: '{K} tenía una cifra apuntada en el brazo: lo que costaba curar a su hermano. {V} se rio de la cifra.',
@@ -586,7 +661,7 @@ Contenido.empenos = [
   {
     id: 'nombre',
     titulo: 'No contesta a la primera',
-    indicio: 'A {A} hay que llamarle dos veces. La primera nunca se da por aludid{A:o|a|e}.',
+    indicio: 'Cuando llaman a {A} por su nombre, tarda en darse la vuelta. Como si no fuera el suyo.',
     verdad: 'No se llama así. Huyó de una casa con otro nombre y lleva tres años ensayando este. {B} le pregunta cuál prefiere. «Este. Este lo elegí yo».',
     afinidad: 3,
     motivo: '{V} llamó a {K} por su nombre de antes. Solo una persona en el mundo lo sabía, y {K} huyó de ella.',
@@ -595,35 +670,40 @@ Contenido.empenos = [
   {
     id: 'maestro',
     titulo: 'Castigo en la pizarra',
-    indicio: '{A} escribe cada noche cien veces la misma frase en la pizarra y la borra antes de que llegue nadie.',
-    verdad: 'La frase es «no fue culpa mía». {A} no se la cree todavía. {B} coge otra tiza y se pone a escribir al lado.',
+    indicio: '{A} escribe cada noche la misma frase en una pared y la borra antes de que nadie la lea.',
+    verdad: 'La frase es «no fue culpa mía». {A} perdió a alguien y no se lo perdona. {B} se pone a escribirla a su lado.',
     afinidad: 3,
-    motivo: '{V} borró la pizarra de {K} y escribió «sí lo fue». Era una broma. No había leído por qué la escribía.',
+    motivo: '{K} se culpaba de una muerte antigua y escribía cada noche «no fue culpa mía». {V} lo borró y escribió «sí lo fue».',
     siMuere: 'La pizarra amanece llena: cien veces «no fue culpa mía». La última, con letra tranquila.'
   },
   {
     id: 'espera',
     titulo: 'El teléfono sin línea',
-    indicio: '{A} se sienta cada tarde junto a un teléfono arrancado de la pared.',
-    verdad: 'Espera una llamada que se perdió por dormir. Era la última. {B} arranca otro teléfono, se va a la esquina y dice: «¿sí? ¿quién es?».',
+    indicio: '{A} se sienta cada tarde junto a un teléfono roto, como si fuera a sonar.',
+    verdad: '{A} no cogió la última llamada de su madre. {B} coge otro teléfono roto, se va a la esquina y le dice: «¿sí? ¿quién es?».',
     afinidad: 4,
-    motivo: '{V} tiró a la basura el teléfono roto de {K}, por ordenar un poco.',
-    siMuere: 'El teléfono sin línea de {A} suena una sola vez. Nadie llega a cogerlo.'
+    motivo: '{K} esperaba junto a un teléfono roto la llamada que perdió de su madre. {V} lo tiró a la basura por ordenar.',
+    siMuere: 'En el cuarto de {A} siguen el teléfono roto y una nota: «si llama mamá, decidle que lo siento».'
   },
   {
     id: 'bando',
+    edad: { min: 23 },
     titulo: 'Apuesta contra sí',
-    indicio: '{A} vota siempre lo contrario que la mayoría y nunca dice por qué.',
-    verdad: '{A} formó parte de un jurado que se equivocó por unanimidad. «Mientras uno diga que no, se sigue hablando», dice. {B} empieza a pensárselo antes de votar.',
+    indicio: '{A} vota siempre lo contrario que el resto. Nunca dice por qué.',
+    verdad: '{A} fue jurado y condenó a una persona inocente por seguir a la mayoría. Desde entonces siempre vota que no. {B} lo entiende por fin.',
     afinidad: 2,
-    motivo: '{K} quiso que se volviera a votar. {V} le llamó «la única persona que sobra». A {K} ya se lo habían llamado antes, en otra sala.',
-    siMuere: 'En la taquilla de {A} hay una papeleta vieja con un «culpable» tachado mil veces.'
+    motivo: '{K} pidió que se repitiera una votación. {V} se burló y le llamó «la persona que sobra», como ya le habían llamado antes.',
+    siMuere: '{A} guardaba la papeleta de un juicio antiguo en el que condenó a alguien inocente.'
   }
 ];
 
 // Líos a tres, en tres pasos.
 Contenido.trios = [
-  ['{A} está con {B}. {A} también está con {C}. {B} y {C} se acaban de cruzar en la puerta de {A}.', '{B} y {C} se sientan junt{BC:os|as|es}, comparan mensajes y dejan a {A} a la vez y con la misma frase.', '{A} pide perdón. {B} y {C} están en la lavandería. No le abren. Se oye el centrifugado.']
+  [
+    '{A} está con {B}. {A} también está con {C}. {B} y {C} se acaban de cruzar en la puerta de {A}.',
+    '{B} y {C} se sientan junt{BC:os|as|es}, comparan mensajes y dejan a {A} a la vez y con la misma frase.',
+    '{A} pide perdón. {B} y {C} están en la lavandería. No le abren. Se oye el centrifugado.'
+  ]
 ];
 
 // Terceros que toman partido: [texto, afinidad de C con B, afinidad de C con A].
@@ -717,10 +797,7 @@ Contenido.llantoCulpable = {
     '{A} guarda la silla de {V}. Guarda también la de quien mató. No sabe ponerlas lejos.',
     '«No le voy a perdonar», dice {A}. «Le voy a echar de menos. Que no es lo mismo».'
   ],
-  enemigo: [
-    '«Lo sabía», dice {A}. Lo dice una vez, y se da cuenta de que no le gusta cómo suena.',
-    '{A} esperaba sentir algo parecido a ganar.'
-  ]
+  enemigo: ['«Lo sabía», dice {A}. Lo dice una vez, y se da cuenta de que no le gusta cómo suena.', '{A} esperaba sentir algo parecido a ganar.']
 };
 
 // Reacción cuando condenan a alguien inocente.
@@ -753,10 +830,18 @@ Contenido.luto = {
 
 // Títulos de esas escenas.
 Contenido.titulosDuelo = {
-  pareja: ['Media cama vacía', 'Le coge la mano', 'La otra mitad', 'Lo que iban a ser'],
+  pareja: ['Media cama vacía', 'Iban a salir juntos', 'Sigue llamando a su puerta', 'Le coge la mano', 'La otra mitad', 'Lo que iban a ser'],
   familia: ['De la misma sangre', 'Una llamada a casa', 'El mismo apellido'],
-  amigo: ['Una silla menos', 'Lo que quedó a medias', 'Nadie más se reía así'],
+  amigo: [
+    'Una silla menos',
+    'Lo que quedó a medias',
+    'Nadie más se reía así',
+    'Le guardaba sitio',
+    'Todavía le espera',
+    'Se queda sin su gente',
+    'No sabe a quién contárselo'
+  ],
   enemigo: ['Sin nadie a quien odiar', 'Lo que dijo el martes', 'Demasiado tarde para pelear'],
-  ex: ['Lo que fueron', 'Las llaves de casa'],
-  rival: ['Empate para siempre']
+  ex: ['Lo que fueron', 'Nunca lo arreglaron', 'Las llaves de casa'],
+  rival: ['Empate para siempre', 'Sin revancha']
 };

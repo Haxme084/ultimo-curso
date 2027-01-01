@@ -8,7 +8,9 @@ const crea = (t, p = {}, ...h) => {
 };
 const MAX = 24,
   OPCIONES = {
-    nombre: 'Academia Campanario',
+    nombre: '',
+    mapa: 'azar',
+    edades: true,
     cerebro: 'azar',
     ritmo: 'grano',
     papel: 'decide',
@@ -30,6 +32,8 @@ const MAX = 24,
   };
 const CAMPOS = {
   oNom: 'nombre',
+  oMap: 'mapa',
+  oEda: 'edades',
   oCer: 'cerebro',
   oRit: 'ritmo',
   oPap: 'papel',

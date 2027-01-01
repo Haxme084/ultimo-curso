@@ -8,25 +8,7 @@ Motor.parte(J => {
     J.estadisticas[F.id].pistas++;
     return { t: 'pista', kind, title, text, elim: elim.map(c => c.id), F, fr };
   };
-  const RAS2 = {
-    mano: x =>
-      x === 'zurda'
-        ? 'La cerradura está forzada desde el lado que solo le resulta cómodo a una persona zurda.'
-        : 'El nudo que cierra la bolsa está hecho al estilo de una persona diestra.',
-    pie: x => `Alguien pisó la alfombra mojada. Con esa marca solo encaja un calzado ${x}.`,
-    col: x => `La bufanda de la víctima huele a colonia ${x}, y la víctima no usaba.`,
-    sue: x =>
-      x === 'madruga'
-        ? 'El vigilante de la caldera oyó pasos justo antes del amanecer. Alguien que madruga.'
-        : 'La luz del pasillo saltó a las tres y media. Solo sigue en pie a esa hora quien trasnocha.',
-    ali: x =>
-      `En la escena hay un pañuelo lleno de mocos y, al lado, ${{ 'los gatos': 'un gato muy digno', 'el polen': 'un ramo de flores', 'el marisco': 'una cabeza de gamba' }[x]}.`,
-    lla: x => `Por debajo de la puerta se vio pasar un reflejo ${x}: el de un llavero.`,
-    ala: x => `El suelo está mojado solo en el camino que va al ${x}, y las pisadas no vuelven.`,
-    mer: x => `En el banco de enfrente hay un envoltorio de merienda. De algo ${x}.`
-  };
   const usMec = new Set();
-  let fotoUs = 0;
   function deduce(K, cand, V, M, L, busca, hora, doble) {
     const otros = cand.filter(c => c !== K),
       fuera = new Set(),
@@ -69,14 +51,6 @@ Motor.parte(J => {
     ];
     // --- Filtros: descartan a unas pocas personas
     const filtros = {
-      rasgo: () => {
-        const k = J.azar.de(J.rasgos),
-          cae = otros.filter(c => c[k] !== K[k]);
-        return [
-          cae,
-          () => J.pista(k, RASGOS[k].p[0], J.azar.si(0.5) ? RASGOS[k].p[1](K[k]) : RAS2[k](K[k]), cae, busca, RASGOS[k].fr(K[k]))
-        ];
-      },
       numero: () => {
         const c = J.azar.de(conds(K.num)),
           cae = otros.filter(z => !c[1](z.num));
@@ -214,67 +188,57 @@ Motor.parte(J => {
         ];
       }
     };
-    let puestos = 0;
-    const maxF = cand.length > 9 && !J.grano ? 2 : cand.length > 5 ? 1 : 0;
-    for (const k of ['marca', ...J.azar.mez(['rasgo', 'numero', 'aptitud', 'trato', 'amor', 'ojo', 'ojo', 'poder'])]) {
-      if (puestos >= maxF || out.some(p => p.fk === k) || (k === ultF && J.azar.si(0.8))) continue;
+    // --- El cuerpo: cada dato de la ficha deja una pista según cómo fue la muerte
+    const clase = /golpe|blanca|flecha/.test(M.causa) ? 'cerca' : /enven|picad/.test(M.causa) ? 'veneno' : 'trampa';
+    const conEnigma = J.azar.si(0.4), // a veces el cuerpo lo dice todo; a veces deja a unas pocas personas y hace falta algo más
+      meta = conEnigma ? 3 : 0;
+    const pon = p => {
+      p.cuerpo = 1;
+      out.push(p);
+      p.elim.forEach(i => fuera.add(J.clase[i]));
+    };
+    for (const k of J.azar.mez(['marca', 'aptitud', 'trato', 'amor'])) {
+      if (!(k === 'marca' || J.azar.si(0.35)) || out.length > 1) continue;
       const [cae, hace] = filtros[k](),
         nv = (cae || []).filter(q);
-      if (!nv.length || resto().length - nv.length < Math.min(3, otros.length)) continue;
-      const p = hace();
-      p.fk = k;
-      out.push(p);
-      cae.forEach(c => fuera.add(c));
-      puestos++;
-      ultF = k;
+      if (nv.length && resto().length - nv.length >= Math.min(1, otros.length)) pon(hace());
     }
-    // --- Enigma: lo que señala a una sola persona entre las últimas
-    let F = J.azar.mez(resto()).slice(0, J.azar.si(0.3) ? 4 : 3);
+    const orden = J.azar
+      .mez(J.rasgos)
+      .map(k => [k, otros.filter(c => c[k] !== K[k])])
+      .sort((a, b) => b[1].length - a[1].length + (J.azar() - 0.5) * 4);
+    for (const [k, cae] of orden) {
+      // al menos tres cosas en el cuerpo, aunque alguna solo confirme lo que ya se sabía
+      const datos = out.filter(p => p.corto).length;
+      if ((resto().length <= meta && datos > 2) || datos > 4) break;
+      if (!cae.length || (conEnigma && resto().length - cae.filter(q).length < 1)) continue;
+      const [t, x] = Contenido.autopsia[k][clase][K[k]];
+      pon({ ...J.pista(k, t, x, cae, busca, RASGOS[k].fr(K[k])), corto: k === 'mano' ? 'persona ' + K[k] : RASGOS[k].f(K[k]) });
+    }
+    // Si aún quedan demasiadas personas, alguien con buen ojo o un talento útil descarta a otra
+    for (const k of J.azar.mez(['ojo', 'poder', 'numero'])) {
+      if (resto().length <= 4) break;
+      const [cae, hace] = filtros[k](),
+        nv = (cae || []).filter(q);
+      if (nv.length && resto().length - nv.length >= 1) pon(hace());
+    }
+    while (resto().length > 4) {
+      const g = J.azar.mez(resto()).slice(0, resto().length - 3),
+        t = J.sinRepetir(Contenido.coartadas);
+      pon(
+        J.pista(
+          'coartada',
+          t[0],
+          J.rellena(t[1].replace(/\{L\}/g, J.enumera(g)), { L: g[0] }),
+          g,
+          busca,
+          `${J.enumera(g)} tienen coartada`
+        )
+      );
+    }
+    // --- Enigma: lo que distingue a quien mató entre las últimas personas
+    let F = J.azar.mez(resto());
     const EN = {
-      registro: [
-        [0, 1, 2, 3],
-        v => {
-          const t = Contenido.registros[v];
-          return [
-            tabla(
-              t[0],
-              t[1].replace('{H}', hora),
-              [K, ...F].map(c => [c, va(t[2], c === K ? dentro() : lejos())]),
-              F,
-              `a las ${hora} solo había una persona fuera de su sitio`
-            )
-          ];
-        }
-      ],
-      reloj: [
-        [0],
-        () => {
-          if (doble || F.length < 2) return;
-          const fa = tt(min + 60),
-            x = J.azar.de(F);
-          horaV = fa + ', según su reloj';
-          return [
-            tabla(
-              'Un reloj parado',
-              `El reloj de la víctima se rompió con el golpe y marca las ${fa}. Esto es lo que se sabe de quién andaba por ahí.`,
-              [K, ...F].map(c => [
-                c,
-                va('fuera de {a} a {b}', c === K ? dentro() : c === x ? dentro(min + 60) : [min + 110, min + 125 + J.azar.int(9)])
-              ]),
-              [],
-              ''
-            ),
-            J.pista(
-              'hecho',
-              'Siempre llegaba pronto',
-              `${J.nombre(V)} llevaba el reloj adelantado una hora justa para no llegar tarde a nada. Lo sabía toda la clase.`,
-              F,
-              busca,
-              `el reloj iba una hora adelantado, así que murió a las ${hora}`
-            )
-          ];
-        }
-      ],
       engano: [
         [0, 1, 2],
         v => {
@@ -290,40 +254,6 @@ Motor.parte(J => {
             )
           ];
         }
-      ],
-      distancia: [
-        [0],
-        () => {
-          const m = 3 + J.azar.int(3);
-          return [
-            tabla(
-              'Lo que se tarda en volver',
-              `Entre el golpe y el recuento pasaron ${m} minutos, y no faltaba nadie. Esto se tarda desde ${L} hasta cada cuarto.`,
-              [K, ...F].map(c => [c, `${c === K ? m - 1 : m + 2 + J.azar.int(5)} minutos`]),
-              F,
-              `solo desde un cuarto daba tiempo a ir y volver en ${m} minutos`
-            )
-          ];
-        }
-      ],
-      cruzada: [
-        [0],
-        () =>
-          F.length > 1 && [
-            habla(
-              'Coartadas cruzadas',
-              'Cada cual dice con quién estaba. Una de estas coartadas no la confirma nadie.',
-              [
-                ...F.map(c => [
-                  c,
-                  `«Con ${J.enumera(F.filter(z => z !== c))}. ${J.azar.de(['Y nadie más', 'No vino nadie más', 'Solo nosotros'])}».`
-                ]),
-                [K, `«Con ${J.nombre(F[0])}. Preguntadle».`]
-              ],
-              F,
-              `${J.enumera(F)} se cubren entre sí, y a la otra persona no la nombra nadie`
-            )
-          ]
       ],
       logica: [
         [0],
@@ -342,28 +272,6 @@ Motor.parte(J => {
               F,
               'solo una de esas frases puede ser mentira sin que se caigan las demás'
             )
-          ];
-        }
-      ],
-      foto: [
-        [0],
-        () => {
-          if (otros.length < 3) return;
-          const x = J.azar.de(F),
-            l = J.azar.mez(otros.filter(c => c !== x));
-          return [
-            {
-              ...J.pista(
-                'foto',
-                'La foto de anoche',
-                `Foto del salón, a las ${hora}. La hizo ${J.nombre(x)}, que por eso no sale. Falta alguien más.`,
-                otros,
-                busca,
-                'hay una persona que ni sale en la foto ni la hizo'
-              ),
-              t: 'grupal',
-              fotos: l.map(c => c.id)
-            }
           ];
         }
       ],
@@ -494,66 +402,6 @@ Motor.parte(J => {
           ];
         }
       ],
-      orden: [
-        [0],
-        () =>
-          F.length > 1 && [
-            habla(
-              'El último en llegar',
-              'Quien mató fue la última persona en llegar al recuento, sin aliento.',
-              [
-                ...F.map((c, i) => [
-                  c,
-                  i ? `«Yo entré justo detrás de ${J.nombre(F[i - 1])}».` : '«Cuando entré no había nadie todavía».'
-                ]),
-                [K, `«Yo, detrás de ${J.nombre(F[F.length - 1])}».`]
-              ],
-              F,
-              'puestos en fila, está claro quién cerraba la puerta',
-              'orden'
-            )
-          ]
-      ],
-      mesa: [
-        [0, 1],
-        v => {
-          const ot = J.azar.mez(otros.filter(c => !F.includes(c))).slice(0, 7 - F.length),
-            l = J.azar.mez([...F, ...ot]);
-          let s;
-          if (v) {
-            if (l.length < 3) return;
-            s = [V, K, ...l];
-          } else {
-            if (l.length % 2) {
-              if (ot.length) l.splice(l.indexOf(ot[0]), 1);
-              else return;
-            }
-            const m = l.length / 2;
-            s = [V, ...l.slice(0, m), K, ...l.slice(m)];
-          }
-          const g = J.azar.int(s.length),
-            se = [...s.slice(g), ...s.slice(0, g)];
-          return [
-            {
-              ...J.pista(
-                'mesa',
-                'El sitio de cada cual',
-                v
-                  ? `En la servilleta de ${J.nombre(V)} pone: «Quien me quiere matar está a mi lado. A su otro lado tiene a ${J.nombre(l[0])}».`
-                  : `En la servilleta de ${J.nombre(V)} pone: «Quien me quiere matar lo tengo justo enfrente». Así se sentaron anoche.`,
-                l,
-                busca,
-                v
-                  ? `entre ${J.nombre(V)} y ${J.nombre(l[0])} solo se sentaba una persona`
-                  : `enfrente de ${J.nombre(V)} solo se sentaba una persona`
-              ),
-              t: 'mesa',
-              sitios: se.map(c => c.id),
-              vic: V.id
-            }
-          ];
-        }
-      ],
       voz: [
         [0, 1, 2],
         v => {
@@ -678,7 +526,7 @@ Motor.parte(J => {
       enig = [],
       mec = 'filtros';
     if (F.length) {
-      if (usMec.size > 15) usMec.clear();
+      if (usMec.size > 9) usMec.clear();
       const ops = Object.entries(EN)
         .filter(([k]) => !usMec.has(k))
         .flatMap(([k, [vs]]) => {
@@ -715,48 +563,8 @@ Motor.parte(J => {
     const cub = new Set(enig.flatMap(p => p.elim));
     cub.forEach(c => fuera.add(c));
     F.forEach(c => fuera.add(c));
-    // --- Coartadas del resto
-    let g0 = J.azar.mez(resto());
-    const tam = J.grano ? 12 : Math.max(3, Math.min(7, Math.ceil(g0.length / 2)));
-    if (g0.length > 3 && mec !== 'foto' && fotoUs < 2 && J.azar.si(0.45)) {
-      const g = g0.splice(0, g0.length < 12 ? g0.length : 9);
-      fotoUs++;
-      g.forEach(c => fuera.add(c));
-      out.push({
-        ...J.pista(
-          'foto',
-          J.azar.de(['La cámara del comedor', 'Foto de grupo', 'Salen en la imagen']),
-          `A las ${hora} estas personas salían en una foto. Descartadas: no se puede estar en dos sitios.`,
-          g,
-          busca,
-          `${J.enumera(g)} salen en la foto de las ${hora}`
-        ),
-        t: 'grupal',
-        fotos: g.map(c => c.id)
-      });
-    }
-    while (g0.length) {
-      const g = g0.splice(0, tam);
-      if (g.length === 1) {
-        const z = J.azar.mez(otros.filter(c => c !== g[0] && !F.includes(c)))[0];
-        if (z) g.push(z);
-      }
-      g.forEach(c => fuera.add(c));
-      const t = g.length > 1 ? J.sinRepetir(Contenido.coartadas) : ['Imposible que fuera', J.sinRepetir(Contenido.coartadasSolo)];
-      out.push(
-        J.pista(
-          'coartada',
-          t[0],
-          J.rellena(t[1].replace(/\{L\}/g, J.enumera(g)), { L: g[0] }),
-          g,
-          busca,
-          `${J.enumera(g)} no ${g.length > 1 ? 'pudieron' : 'pudo'} ser: ${g.length > 1 ? 'tienen' : 'tiene'} coartada`
-        )
-      );
-    }
     return { pis: [...out, ...enig], oculta, mec, horaV };
   }
-  let ultF = '';
   J.investiga = function* (hoy) {
     // La pista falsa apunta a quien escondía algo o ya estaba bajo sospecha. En el juicio se sabrá la verdad.
     hoy.secreto = J.empenos.filter(z => z.st === 1 && hoy.inocentes.includes(z.A) && hoy.inocentes.length > 2)[0] || null;
@@ -778,37 +586,29 @@ Motor.parte(J => {
       [],
       hoy.restoInocentes.length ? hoy.restoInocentes : hoy.inocentes
     );
-    hoy.enigma = hoy.pistas.filter(p => p.enig);
-    hoy.orden = J.azar.mez([...hoy.pistas.filter(p => !p.enig), hoy.pistaFalsa]);
-    {
-      let k = J.azar.int(hoy.orden.length + 1);
-      for (const p of hoy.enigma) {
-        hoy.orden.splice(k, 0, p);
-        k += 1 + J.azar.int(hoy.orden.length - k);
-      }
+    // Todo lo que dice el cuerpo, en una sola lámina, con la pista falsa mezclada
+    const cuerpo = hoy.pistas.filter(p => p.cuerpo),
+      enigma = hoy.pistas.filter(p => !p.cuerpo);
+    yield J.lamina('autopsia', 'papel', 'Lo que dice el cuerpo', '', {
+      who: [hoy.victima],
+      hall: J.azar.mez([...cuerpo, hoy.pistaFalsa]).map(p => [J.pule(J.sinNegrita(p.title)), J.pule(p.text)]),
+      elim: [...new Set(cuerpo.flatMap(p => p.elim))],
+      pista: 1,
+      sol: hoy.culpable.id,
+      causa: alta1(hoy.metodo.causa)
+    });
+    if (hoy.victima2 && hoy.modo === 'investigacion') {
+      const F = J.azar.de(hoy.inocentes);
+      yield J.lamina(
+        'escena',
+        'negro',
+        'Una puerta que no abre',
+        `Buscando más pistas, ${J.nombre(F)} empuja una puerta atrancada en ${hoy.muertes[1].L}. La atranca otro cuerpo.`,
+        { who: [F] }
+      );
+      yield* hoy.hallaSegunda();
     }
-    const mitad = Math.ceil(hoy.orden.length / 2);
-    hoy.guardada = [];
-    for (let i = 0; i < hoy.orden.length; i++) {
-      if (hoy.victima2 && hoy.modo === 'investigacion' && i === mitad) {
-        yield J.lamina(
-          'escena',
-          'negro',
-          'Una puerta que no abre',
-          `Siguiendo una pista, ${J.nombre(hoy.orden[i].F)} empuja una puerta atrancada en ${hoy.muertes[1].L}. La atranca un cuerpo.`,
-          { who: [hoy.orden[i].F] }
-        );
-        yield* hoy.hallaSegunda();
-      }
-      if (hoy.victima2 && hoy.modo === 'juicio' && i >= mitad) {
-        hoy.guardada.push(hoy.orden[i]);
-        continue;
-      }
-      yield hoy.laminaPista(hoy.orden[i]);
-    }
-    {
-      const p = J.azar.si(0.85) && J.pistaDelCerebro(J.azar.de(hoy.inocentes));
-      if (p) yield p;
-    }
+    hoy.guardada = hoy.victima2 && hoy.modo === 'juicio' ? enigma : [];
+    if (!hoy.guardada.length) for (const p of enigma) yield hoy.laminaPista(p);
   };
 });

@@ -5,210 +5,210 @@ Contenido.motivos = [
   {
     id: 'secretos',
     titulo: 'Los secretos ajenos',
-    texto: 'Cada cual tiene el secreto más vergonzoso de otra persona. Si en 24 horas no hay crimen, Campano los leerá por megafonía.'
+    texto: 'Cada persona recibe por escrito el peor secreto de otra. Si mañana no ha muerto nadie, Campano los leerá todos en voz alta.'
   },
   {
     id: 'parejas',
-    titulo: 'Atados de dos en dos',
-    texto: 'Campano une a la clase por parejas: si alguien se gradúa, su pareja sale también. De repente, matar parece casi un favor.'
+    titulo: 'De dos en dos',
+    texto: 'Campano os ata por parejas: si alguien mata y no le pillan, su pareja también se va a casa.'
   },
   {
     id: 'pronostico',
-    titulo: 'El pronóstico',
-    texto: 'Una máquina ha calculado quién va a matar a quién. Los resultados están en el tablón. La máquina es una tostadora con una pegatina.'
+    titulo: 'Quién matará a quién',
+    texto: 'Una máquina predice quién va a matar a quién y lo cuelga en el tablón. Seguramente falle. Seguramente.'
   },
   {
     id: 'video',
     titulo: 'Lo que dejasteis fuera',
-    texto: 'Cada cual ve un vídeo de quien más quiere. A la mitad, alguien llama a la puerta y la imagen se corta.'
+    texto: 'Cada cual ve un vídeo de quien más quiere. Alguien llama a su puerta y la imagen se corta. Solo saliendo de aquí se sabe cómo acaba.'
   },
   {
     id: 'maletin',
-    titulo: 'El maletín',
-    texto: 'Cien millones para quien se gradúe. Campano deja el maletín abierto en el comedor, para que huela.'
+    titulo: 'Cien millones',
+    texto: 'Cien millones de euros para quien mate y no sea descubierto. El maletín está abierto en el comedor.'
   },
   {
     id: 'reloj',
     titulo: 'La cuenta atrás',
-    texto: '48 horas en un reloj gigante. Si llega a cero sin crimen, elige la ruleta.'
+    texto: 'Quedan 48 horas. Si nadie mata antes, Campano elegirá a alguien al azar.'
   },
   {
     id: 'fiebre',
     titulo: 'La fiebre de la verdad',
-    texto: 'Una fiebre rara impide mentir. En una hora la convivencia salta por los aires.'
+    texto: 'Os han contagiado una fiebre que impide mentir. Todo el mundo está diciendo lo que piensa de los demás.'
   },
   {
     id: 'memoria',
-    titulo: 'Lo que habéis olvidado',
-    texto: 'Campano devuelve a cada cual un recuerdo borrado. Solo uno, y sin contexto.'
+    titulo: 'Un recuerdo borrado',
+    texto: 'Os borraron la memoria. Campano devuelve a cada persona un solo recuerdo, sin explicar el resto.'
   },
   {
     id: 'votacion',
     titulo: 'La persona que sobra',
-    texto: 'Cada noche se vota quién sobra. El resultado no sirve para nada, pero se lee en voz alta.'
+    texto: 'Cada noche votáis quién sobra en el grupo. El resultado se lee delante de todos.'
   },
   {
     id: 'curso',
-    titulo: 'El diario del curso anterior',
-    texto: 'Un diario con las tapas quemadas. Última página: «Al final bastaba con una sola persona».'
+    titulo: 'El diario de una superviviente',
+    texto: 'Aparece el diario de la única persona que salió viva de otro grupo. Explica paso a paso cómo mató para conseguirlo.'
   },
   {
     id: 'hambre',
-    titulo: 'El último trozo de pan',
-    texto: 'La despensa amanece vacía y con candado. Se abrirá cuando haya «algo que celebrar».'
+    titulo: 'Sin comida',
+    texto: 'Campano cierra la despensa. No volverá a abrirla hasta que alguien mate.'
   },
   {
     id: 'telefono',
     titulo: 'Una sola llamada',
-    texto: 'Un teléfono, una moneda, una llamada al exterior. Solo la podrá hacer quien tenga las manos manchadas.'
+    texto: 'Hay un teléfono que funciona y una sola moneda. Quien mate podrá llamar a casa.'
   },
   {
     id: 'futuro',
     titulo: 'Cartas desde el futuro',
-    texto: 'Cada cual recibe una carta de su yo de dentro de diez años. Todas dan un consejo. No todas dan un buen consejo.'
+    texto: 'Cada cual recibe una carta firmada por sí mismo, dentro de diez años. Algunas avisan de alguien del grupo.'
   },
   {
     id: 'herencia',
     titulo: 'La herencia',
-    texto: 'Quien se gradúe se queda con lo más valioso de cada persona que haya muerto. El director reparte el catálogo.'
+    texto: 'Quien mate y no sea descubierto se queda con todo lo que tenían los muertos: casas, dinero y secretos.'
   },
   {
     id: 'silencio',
-    titulo: 'La ley del silencio',
-    texto: 'Prohibido hablar durante 24 horas. Se puede escribir, señalar y mirar mal. Sobre todo, mirar mal.'
+    titulo: 'Prohibido hablar',
+    texto: 'Nadie puede hablar durante 24 horas. Solo notas. Y una nota se puede entender muy mal.'
   },
   {
     id: 'subasta',
     titulo: 'La subasta',
-    texto: 'Se subasta una pregunta con respuesta garantizada. Se paga con días de vida.'
+    texto: 'Se subasta una pregunta: Campano responderá la verdad sobre cualquier persona del grupo. Se paga con días de vida.'
   },
   {
     id: 'perdon',
     titulo: 'La hora del perdón',
-    texto: 'Cada cual tiene que pedir perdón a alguien, por algo de verdad. Si la clase no se lo cree, se repite.'
+    texto: 'Cada cual tiene que pedir perdón a otra persona por algo real. Salen cosas que nadie sabía.'
   },
   {
     id: 'escalera',
-    titulo: 'El último de la fila',
-    texto: 'La clase duerme en una escalera. Cada noche, el peldaño de abajo se inunda un poco más.'
+    titulo: 'El agua sube',
+    texto: 'Dormís en una escalera que se va inundando. Quien esté en el escalón más bajo se ahogará primero.'
   },
   {
     id: 'invitado',
-    titulo: 'Alguien de más',
-    texto: 'El director asegura que en clase hay una persona que no estaba en la lista. Nadie recuerda quién llegó el último.'
+    titulo: 'Alguien que no es del grupo',
+    texto: 'Campano dice que una persona del grupo es una infiltrada y que, si la matáis, os iréis todos. No da más pistas.'
   },
   {
     id: 'amnistia',
     titulo: 'Un perdón por escrito',
-    texto: 'Hay un solo indulto. Quien lo tenga no podrá ser castigado nunca. Lo han escondido en el cuarto de alguien.'
+    texto: 'Hay un papel que libra de cualquier castigo. Quien lo tenga puede matar gratis. Está escondido en el cuarto de alguien.'
   },
   {
     id: 'examen',
-    titulo: 'La nota de corte',
-    texto: 'El director ha puesto nota a cada persona. Quien tenga menos de un cinco el viernes no desayunará el sábado. Ni nunca.',
-    porque: '{K} tenía un cuatro con ocho. {V}, un nueve. Las notas se repartían entre quienes quedaran, y {K} solo necesitaba dos décimas.'
+    titulo: 'Suspensos',
+    texto: 'Campano os pone nota. Quien tenga menos de un cinco el viernes morirá. Las notas de quien muera antes se reparten.',
+    porque: '{K} tenía un cuatro y medio. {V}, un nueve. Con las notas de {V} repartidas, {K} aprobaba.'
   },
   {
     id: 'vecinos',
-    titulo: 'Hay otra clase',
-    texto: 'Al otro lado del muro hay otra academia igual. Ayer salieron de allí tres supervivientes. Se oyen los aplausos.',
-    porque: '{K} oía por la noche cómo celebraban al otro lado. {V} decía que era una grabación. Tenía razón. {K} no podía soportar que la tuviera.'
+    titulo: 'El otro grupo',
+    texto: 'Al otro lado de la pared hay otro grupo como vosotros. Ayer alguien mató y salieron tres. Se les oye celebrarlo.',
+    porque: '{K} oía cada noche cómo celebraban al otro lado. {V} insistía en que era una grabación. {K} no quiso creerlo: para salir bastaba con una muerte.'
   },
   {
     id: 'testamento',
-    titulo: 'Testamento en vida',
-    texto: 'Cada cual debe dejar por escrito a quién le da su litera, su postre y su secreto. Se lee en alto. Hay ausencias que duelen.',
+    titulo: 'Testamento',
+    texto: 'Cada cual escribe a quién le deja sus cosas si muere. Campano los lee en voz alta, y hay quien no aparece en ninguno.',
     porque: '{V} no mencionó a {K} en el testamento. Ni una línea. {K} le había dejado todo.'
   },
   {
     id: 'foto',
-    titulo: 'La foto de hoy',
-    texto: 'En el tablón aparece cada mañana una foto de la casa de alguien. Hoy, con la puerta abierta.',
-    porque: 'Era la casa de {K}. La puerta abierta, la luz encendida, nadie dentro. {V} le dijo que no mirara la foto. {K} ya no miraba otra cosa.'
+    titulo: 'Tu casa en una foto',
+    texto: 'Cada mañana aparece una foto de la casa de alguien. En la de hoy, la puerta está forzada.',
+    porque: 'Era la casa de {K}. {V} se lo tomó a broma delante de todos. {K} solo pensaba en salir, costara lo que costara.'
   },
   {
     id: 'papeles',
-    titulo: 'Cambio de papeles',
-    texto: 'Cada cual tiene que vivir un día como si fuera otra persona de la clase. Con su ropa, su cama y sus deudas.',
+    titulo: 'Vidas cambiadas',
+    texto: 'Durante un día, cada cual vive como otra persona del grupo: su cuarto, su ropa y sus cartas privadas.',
     porque: '{K} vivió un día como {V}. Leyó sus cartas, durmió en su cama. Descubrió lo que {V} pensaba de {K}.'
   },
   {
     id: 'silla',
     titulo: 'Falta una silla',
-    texto: 'Cada noche hay una silla menos en el comedor. Quien come de pie, no duerme en cama. Quien no duerme en cama, oye cosas.',
-    porque: '{K} llevaba tres noches de pie. {V} estiró las piernas en la silla de al lado. Estaba vacía. Estaba vacía todo el rato.'
+    texto: 'Cada noche hay una silla y una cama menos. Quien se queda sin sitio duerme fuera, a oscuras.',
+    porque: '{K} llevaba tres noches durmiendo en el pasillo. {V} tenía cama y dijo que no pensaba turnarse.'
   },
   {
     id: 'regalo',
-    titulo: 'Un regalo para cada cual',
-    texto: 'El director deja un paquete en cada puerta. Dentro está justo lo que más falta hace. También la factura: «un compañero».',
-    porque: 'El paquete de {K} traía la medicina que su padre llevaba años esperando. La factura tenía una línea de puntos. {K} escribió «{V}».'
+    titulo: 'Un regalo con precio',
+    texto: 'En cada puerta hay un regalo: justo lo que esa persona más necesita. Para quedárselo, tiene que matar.',
+    porque: 'El regalo de {K} era la medicina que su padre esperaba desde hacía años. Solo tenía que escribir un nombre. Escribió «{V}».'
   },
   {
     id: 'sueno',
     titulo: 'Nadie duerme',
-    texto: 'Música de carrusel por megafonía, día y noche. Solo se apagará con una campanada de las otras.',
-    porque: 'A la tercera noche sin dormir, {K} creyó que la música salía de {V}. Solo quería apagarla.'
+    texto: 'La megafonía suena a todo volumen día y noche. Solo se apagará cuando muera alguien.',
+    porque: 'Tras tres noches sin dormir, {K} ya no pensaba con claridad. {V} era quien más cerca estaba.'
   },
   {
     id: 'heroe',
-    titulo: 'Se busca valiente',
-    texto: 'Si alguien se ofrece para el castigo, el resto se va a casa. Hay doce horas para presentarse. Nadie baja a cenar.',
-    porque: '{V} se ofreció a las once y cincuenta. {K} no quería vivir debiéndole eso a nadie, y menos a {V}. Llegó antes que el director.'
+    titulo: 'Alguien que se ofrezca',
+    texto: 'Si una persona acepta morir, el resto se va a casa. Hay doce horas para decidir quién.',
+    porque: '{V} se ofreció a morir por el grupo. {K} no soportó deberle la vida a {V} y quiso decidirlo a su manera.'
   },
   {
     id: 'espejo',
     titulo: 'Lo que dicen de ti',
-    texto: 'Por debajo de cada puerta entra una lista: todo lo que la clase ha dicho de ti cuando no estabas.',
+    texto: 'Cada cual recibe una lista con todo lo malo que el grupo ha dicho a sus espaldas. Con nombres.',
     porque: 'La lista de {K} tenía cuarenta y una frases. Treinta eran de {V}. Una de ellas se la había dicho en confianza.'
   },
   {
     id: 'tregua',
-    titulo: 'Un día de vacaciones',
-    texto: 'Playa de mentira, sol de bombilla y helado de verdad. Veinticuatro horas. Después, todo peor que antes. «Para que comparéis».',
-    porque: '{K} no aguantó que se acabara. {V} recogió la sombrilla y dijo «pues ya está». Y {K} no quería que ya estuviera.'
+    titulo: 'Un día perfecto',
+    texto: 'Campano regala un día de vacaciones: sol, playa y helado. Mañana se acaba. Volverá a haberlo si alguien mata.',
+    porque: '{K} no quería que se acabara el único día bueno. Para repetirlo hacía falta una muerte, y {V} se había quedado a recoger.'
   },
   {
     id: 'dado',
     titulo: 'El dado',
-    texto: 'Un dado gigante en el patio. Cada mañana se tira. Cada cara es un grupo de tres, y a ese grupo se le apaga la calefacción, la luz o el agua.',
-    porque: 'El dado llevaba cuatro días saliendo contra {K}. {V} era quien lo tiraba. Nadie le dijo a {K} que estaba trucado.'
+    texto: 'Cada mañana se tira un dado. Al grupo que le toque se le corta el agua, la luz o la calefacción.',
+    porque: 'A {K} le tocó perder cuatro días seguidos. Descubrió que {V} tiraba un dado trucado.'
   },
   {
     id: 'bebe',
     titulo: 'El huevo',
-    texto: 'Cada pareja de estudiantes cuida un huevo. Si se rompe, hay castigo. Es un ejercicio de responsabilidad. Huele regular.',
-    porque: '{V} rompió el huevo que cuidaban a medias y lo cambió por otro. {K} notó la diferencia. Se había encariñado. Era un huevo, sí. Era lo único que no quería hacerle daño.'
+    texto: 'Cada pareja cuida de un huevo durante una semana. Si se rompe, castigan a las dos personas.',
+    porque: '{V} rompió el huevo que cuidaban a medias e intentó ocultarlo. El castigo era para los dos, y {K} no pensaba pagarlo.'
   },
   {
     id: 'traductor',
-    titulo: 'El idioma del director',
-    texto: 'Durante dos días la megafonía traduce «de verdad» lo que dice cada cual. «Buenos días» sale como «ojalá no despiertes».',
+    titulo: 'La megafonía traduce',
+    texto: 'La megafonía «traduce» lo que piensa cada cual cuando habla. Se lo inventa, pero suena muy creíble.',
     porque: '{V} dijo «cuídate». La megafonía tradujo «te quedan dos días». {K} no esperó al segundo.'
   },
   {
     id: 'reencuentro',
-    titulo: 'Visita sorpresa',
-    texto: 'Detrás de un cristal aparece alguien de casa. Puede veros. No puede oíros. Se irá cuando haya graduación.',
-    porque: 'Detrás del cristal, alguien escribía con el dedo, al revés: «vuelve». {K} tardó en leerlo. {V} se puso delante para consolarle y le tapó el cristal.'
+    titulo: 'Alguien detrás del cristal',
+    texto: 'Detrás de un cristal están vuestras familias. Os ven, pero no os oyen. Solo podrá salir a abrazarlas quien mate.',
+    porque: '{K} veía a su familia llorar detrás del cristal. {V} se puso delante para consolarle y {K} solo vio un obstáculo.'
   },
   {
     id: 'ruleta',
-    titulo: 'La ruleta de los castigos',
-    texto: 'Hay castigos pendientes de estrenar. Cada noche la ruleta gira con los nombres puestos. Aún no se ha parado en nadie.',
-    porque: 'La ruleta se paró entre {K} y {V}. Justo en la raya. El director dijo: «Mañana lo aclaramos». {K} lo aclaró antes.'
+    titulo: 'La ruleta',
+    texto: 'Cada noche una ruleta con vuestros nombres decide a quién se castiga. Hoy se ha parado casi encima de alguien.',
+    porque: 'La ruleta se paró entre {K} y {V}. Mañana se decidiría cuál de los dos. {K} se aseguró de que no hubiera dudas.'
   },
   {
     id: 'memorias',
-    titulo: 'Anuario',
-    texto: 'Se publica el anuario. Cada foto lleva un pie: «El más querido». «La que más miente». Uno de los pies pone «Siguiente».',
-    porque: 'Bajo la foto de {K} ponía «siguiente». {V} le quitó importancia y pasó la página. {K} vio en esa página la foto de {V}: «quien lo hará».'
+    titulo: 'El anuario',
+    texto: 'Campano publica un anuario. Debajo de cada foto pone algo cruel. Debajo de una pone «siguiente».',
+    porque: 'Bajo la foto de {K} ponía «siguiente». Bajo la de {V}, «quien lo hará». {K} se adelantó.'
   },
   {
     id: 'trueque',
     titulo: 'El trueque',
-    texto: 'Un mostrador. Se admite de todo: recuerdos, dedos meñiques, un nombre. A cambio, llamadas a casa de diez segundos.',
-    porque: '{K} cambió un recuerdo por diez segundos de llamada. No sabía cuál. Se lo dijo {V}: «era el de tu hermano». Y se lo dijo riéndose.'
+    texto: 'Campano cambia recuerdos por llamadas a casa. Quien acepta olvida algo y no sabe qué.',
+    porque: '{K} vendió un recuerdo sin saber cuál. {V} sí lo sabía: era el de su hermano. Se lo dijo riéndose.'
   }
 ];
 

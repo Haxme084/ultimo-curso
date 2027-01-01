@@ -34,7 +34,7 @@ const Lamina = {};
     }
   };
 
-  const HOJA = { expediente: 1, parte: 1, normas: 1, mapa: 1, parejas: 1, orla: 1, tabla: 1, caso: 1, archivo: 0 };
+  const HOJA = { autopsia: 1, normas: 1, mapa: 1, parejas: 1, orla: 1, tabla: 1, caso: 1, archivo: 0 };
   Lamina.contorno = false; // hay decorado debajo: las letras sueltas llevan contorno
   const claro = f => f === Lamina.color.papel || f === Lamina.color.laton || f === '#fff' || f === '#8d7a7e',
     borde = f => (claro(f) ? Lamina.color.tinta : Lamina.color.papel);

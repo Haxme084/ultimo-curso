@@ -17,8 +17,9 @@ async function arranca(h) {
   if (g?.cast) {
     estado = { ...estado, ...g, opc: { ...OPCIONES, ...g.opc } };
     estado.cast.forEach(migra);
-    if (estado.run && estado.run.v !== 6) estado.run = null;
+    if (estado.run && estado.run.v !== 7) estado.run = null;
     if (typeof estado.opc.romance === 'boolean') estado.opc.romance = estado.opc.romance ? 'basto' : 'no';
+    if (estado.opc.nombre === 'Academia Campanario') estado.opc.nombre = '';
     estado.vistas ||= [];
     siguienteId = 1 + Math.max(0, ...estado.cast.map(c => c.id));
   } else rellena(16);

@@ -241,6 +241,27 @@ async function dibujaReparto() {
         nom,
         pr
       );
+      if (estado.opc.edades !== false)
+        caja.append(
+          crea(
+            'label',
+            { className: 'ed', htmlFor: 'e' + c.id, textContent: 'Edad' },
+            crea('input', {
+              id: 'e' + c.id,
+              type: 'number',
+              min: 18,
+              max: 99,
+              value: c.edad || 18,
+              inputMode: 'numeric',
+              onchange() {
+                c.edad = Math.max(18, Math.min(99, Math.round(+this.value) || 18));
+                this.value = c.edad;
+                dibujaPrevias();
+                guarda();
+              }
+            })
+          )
+        );
       if (estado.opc.talentos) caja.append(bt);
       caja.append(bp, ba);
       mini(cv, c, i);

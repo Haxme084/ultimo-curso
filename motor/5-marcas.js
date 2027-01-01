@@ -47,13 +47,10 @@ Motor.parte(J => {
       .sort((a, b) => b.w - a.w);
     l.push(...rel.slice(0, 2));
     for (const c of J.vivos()) for (const m of c.marcas) if (m.cap === J.capitulo) l.push({ who: [c.id], t: m.t + '.' });
-    l.splice(4);
+    l.splice(3);
     for (const c of J.sinResolver)
       l.push({ who: [c.mu[c.mu.length - 1].id], t: 'Su caso sigue abierto. Quien lo hizo cena con el resto.', duda: 1 });
-    l.splice(5);
-    const p = J.pistasCerebroDadas;
-    if (J.cerebro && p.length)
-      l.push({ who: [], t: 'Del cerebro del juego: ' + p.map(x => baja1(x.s).replace(/\.$/, '')).join('; ') + '.', duda: 1 });
+    l.splice(4);
     return l;
   };
 });

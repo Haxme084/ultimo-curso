@@ -6,28 +6,35 @@ Motor.parte(J => {
   J.abreCapitulo = function* (hoy) {
     J.capitulo++;
     J.tituloCapitulo = CAP_T[J.capitulo - 1];
-    yield J.lamina('titulo', 'dia', 'Capítulo ' + J.capitulo, J.tituloCapitulo, { grande: 1 });
     J.apuntaInicio();
-    if (J.capitulo > 1 && J.zonas.length) J.zonasAbiertas.push(J.zonas.shift());
+    // Apertura: zona nueva con su papel, pista del cerebro y nota de la protagonista, todo sobre el plano
+    const nueva = J.capitulo > 1 && J.zonas.length ? J.zonas.shift() : null,
+      papel = J.capitulo > 1 ? J.papeles.shift() : null,
+      quien = J.prota && !J.prota.fin ? J.prota : J.azar.de(J.vivos());
+    if (nueva) J.zonasAbiertas.push(nueva);
+    yield J.plano(
+      `Capítulo ${J.capitulo}: ${baja1(J.tituloCapitulo)}`,
+      (nueva
+        ? `${/^l[oa]s /.test(nueva[0]) ? 'Se abren' : 'Se abre'} ${nueva[0]}. `
+        : J.capitulo === 1
+          ? 'Las zonas con candado se irán abriendo. De momento, toca convivir.'
+          : '') + (papel ? `**${papel[0]}.** ${J.rellena(papel[1], { A: quien })}` : ''),
+      {
+        nueva: nueva && nueva[0],
+        lore: papel ? 1 : 0,
+        negra: J.capitulo > 1 ? J.pistaNegra() : undefined,
+        nota: J.notaProta()
+      }
+    );
     yield* J.luto();
-    yield* J.vidaDiaria();
+    yield* J.diaDeClase();
     if (!J.grano) yield* J.destapaLazos([]);
     yield* J.giros();
     yield* J.muertoImportante();
-    if (J.papeles.length && (!J.grano || J.capitulo % 2)) {
-      const x = J.papeles.shift();
-      yield J.lamina('archivo', 'papel', x[0], x[1], { who: [J.azar.de(J.vivos())], lore: 1 });
-    }
     for (const t of J.topos)
       if (!t.visto && !t.c.fin) {
         if (J.capitulo >= t.cap) {
           yield J.revelaTopo(t);
-          const b = t.m.U || J.amigos(t.c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(c => c !== t.c)),
-            q = t.k.explica;
-          yield J.conversacion('papel', J.azar.de(['A solas', 'Cuando se van los demás', 'Le debía una explicación']), [
-            [b, q[0]],
-            [t.c, q[1]]
-          ]);
         } else if (!t.ind && !J.grano) {
           t.ind = 1;
           yield J.lamina('escena', 'papel', 'Alguien se va de la lengua', J.rellena(t.k.indicio, { T: t.c }), { campano: 1 });
@@ -131,7 +138,7 @@ Motor.parte(J => {
         'Quien llamaba traía una tarta.',
         'Se había dejado las llaves.',
         'Era un anuncio. Lo demás, recortado.',
-        'Alguien preguntaba por la academia.',
+        'Alguien preguntaba la hora.',
         'No se cortó: se acabó la cinta.'
       ];
       hoy.curio = [

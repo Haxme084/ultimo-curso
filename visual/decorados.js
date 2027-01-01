@@ -1663,6 +1663,7 @@ const Decorado = (() => {
       .replace(/\*\*[^*]*\*\*/g, '')
       .toLowerCase();
     if (e.t === 'castigo') return 'cadalso';
+    if (e.dec && S[e.dec] && e.t !== 'titulo' && !e.campano && !e.cerebro) return e.dec;
     if (e.t === 'ganador') return e.ph === 'dia' ? 'salida' : 'control';
     if (e.cerebro || /control/.test(t)) return 'control';
     if (e.campano && e.ph === 'rojo') return ['escenario', 'despacho', 'escenario', 'teatro', 'aula', 'campanario'][h(t) % 6];

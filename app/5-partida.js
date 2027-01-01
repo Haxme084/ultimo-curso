@@ -8,7 +8,7 @@ function nueva() {
     ix = estado.cast.findIndex(c => 'p' + c.id === o.cerebro);
   const ixd = id => estado.cast.findIndex(c => c.id === id);
   estado.run = {
-    v: 6,
+    v: 7,
     cfg: {
       ...o,
       vistas: estado.vistas.slice(-3000),
@@ -23,6 +23,7 @@ function nueva() {
         libre: c.libre,
         pers: c.pers,
         apt: c.apt || [],
+        edad: c.edad || 18,
         foto: c.foto
       }))
     },
@@ -117,23 +118,31 @@ const extra = e =>
             ? ' (Mira la imagen.)'
             : '';
 const textoDe = e =>
-  (e.ops
-    ? limpio(e.text) + ' ' + e.ops.join(' / ')
-    : e.filasP
-      ? limpio(e.text) +
-        ': ' +
-        e.filasP.map(f => (f.who.length ? f.who.map(i => clase[i].name).join(' y ') + ': ' : '') + limpio(f.t)).join(' ')
-      : e.rows || e.fotos || e.sitios || e.cifra
-        ? limpio(e.text) + extra(e)
-        : e.lineas
-          ? e.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
-          : e.items
-            ? limpio(e.text) + ' ' + e.items.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
-            : e.a
-              ? `${e.a[0]}: ${e.a[1].map(i => clase[i].name).join(', ')}. ${e.b[0]}: ${e.b[1].map(i => clase[i].name).join(', ')}.`
-              : e.caso?.oculto
-                ? `Sin resolver. Condenaron a ${clase[e.caso.W].name}, que no había sido.`
-                : '') ||
+  (e.ratos
+    ? e.ratos.map(r => (r.est ? r.est + '. ' : '') + limpio(r.t)).join(' ')
+    : e.hall
+      ? e.hall.map(h => `${h[0]}: ${limpio(h[1])}`).join(' ')
+      : e.t === 'plano'
+        ? limpio(e.text) +
+          (e.negra ? ' Sobre el cerebro: ' + e.negra : '') +
+          (e.nota ? ` Nota de ${clase[e.nota.id].name}: ${e.nota.t}` : '')
+        : e.ops
+          ? limpio(e.text) + ' ' + e.ops.join(' / ')
+          : e.filasP
+            ? limpio(e.text) +
+              ': ' +
+              e.filasP.map(f => (f.who.length ? f.who.map(i => clase[i].name).join(' y ') + ': ' : '') + limpio(f.t)).join(' ')
+            : e.rows || e.fotos || e.sitios || e.cifra
+              ? limpio(e.text) + extra(e)
+              : e.lineas
+                ? e.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
+                : e.items
+                  ? limpio(e.text) + ' ' + e.items.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')
+                  : e.a
+                    ? `${e.a[0]}: ${e.a[1].map(i => clase[i].name).join(', ')}. ${e.b[0]}: ${e.b[1].map(i => clase[i].name).join(', ')}.`
+                    : e.caso?.oculto
+                      ? `Sin resolver. Condenaron a ${clase[e.caso.W].name}, que no había sido.`
+                      : '') ||
   limpio(e.text) ||
   (e.lista
     ? e.lista.join(' ')
@@ -263,8 +272,14 @@ function muestra(sonar) {
   $('cv').setAttribute('aria-label', e.title);
   $('cap').textContent = textoDe(e);
   $('don').textContent =
-    (e.cap && !/^(Final|Último)/.test(e.capT) ? 'Capítulo ' + e.cap : e.capT) +
-    (e.pro !== undefined ? `. Protagonista: ${clase[e.pro].name}` : '');
+    (e.cap && !/^(Final|Último)/.test(e.capT)
+      ? (innerWidth <= 700 && e.pro !== undefined ? 'Cap. ' : 'Capítulo ') + e.cap
+      : e.capT) +
+    (e.pro !== undefined
+      ? innerWidth <= 700
+        ? ` ★ ${clase[e.pro].name.split(' ')[0]}`
+        : `. Protagonista: ${clase[e.pro].name}`
+      : '');
   const nAc = laminas.slice(0, R.i + 1).filter(pregunta).length - 1,
     espera = pregunta(e) && R.resp.length <= nAc;
   $('bSig').textContent = espera
@@ -420,7 +435,7 @@ const pinSon = () => {
 $('bSalir').onclick = sale;
 $('bOtra').onclick = () => {
   estado.run.cfg = { ...estado.run.cfg, vistas: estado.vistas.slice(-3000), seed: alea() };
-  estado.run = { v: 6, cfg: estado.run.cfg, resp: [], i: 0, tach: {} };
+  estado.run = { v: 7, cfg: estado.run.cfg, resp: [], i: 0, tach: {} };
   abre();
 };
 $('bIni').onclick = nueva;

@@ -22,6 +22,268 @@
         { col: Lamina.color.papel, bg: '#fffaf0' }
       );
     },
+    // Plano del sitio: zonas abiertas, cerradas y perdidas, quién anda por dónde y dónde murió cada cual
+    plano(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        M = Contenido.mapas[e.mapa],
+        C = Lamina.color,
+        t = Lamina.titulo(c, e.title, 40, V ? 84 : 74, A - 80, V ? 54 : 50, C.laton),
+        y0 = (V ? 84 : 74) + t.h - t.s * 0.55,
+        ex = !!(e.nota || e.negra),
+        mx = V ? 34 : 36,
+        mw = V ? A - 68 : 690,
+        mh = V ? 600 : Lamina.alto0 - y0 - 66,
+        u = mw / 12,
+        v = mh / 8;
+      c.fillStyle = '#123a5c';
+      c.fillRect(mx - 8, y0 - 6, mw + 16, mh + 14);
+      c.strokeStyle = 'rgba(255,255,255,.13)';
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        c.moveTo(mx + (i * u) / 2, y0);
+        c.lineTo(mx + (i * u) / 2, y0 + mh);
+      }
+      for (let i = 0; i <= 16; i++) {
+        c.moveTo(mx, y0 + (i * v) / 2);
+        c.lineTo(mx + mw, y0 + (i * v) / 2);
+      }
+      c.stroke();
+      const su = Lamina.contorno;
+      Lamina.contorno = false;
+      for (const z of M.zonas) {
+        const x = mx + z.x * u + 4,
+          y = y0 + z.y * v + 4,
+          w = z.w * u - 8,
+          h = z.h * v - 8,
+          ab = e.abiertas.includes(z.n),
+          pe = e.perdidas.includes(z.n),
+          nu = e.nueva === z.n;
+        Lamina.anima(c, 'caja', x, y, w, h, () => {
+          c.fillStyle = pe ? '#4a1d1a' : nu ? C.laton : ab ? '#fff1dc' : '#1d4f78';
+          c.fillRect(x, y, w, h);
+          if (!ab && !pe) {
+            // candado
+            c.fillStyle = 'rgba(255,255,255,.55)';
+            const k = Math.min(w, h) * 0.13,
+              cx = x + w / 2,
+              cy = y + h * 0.62;
+            c.fillRect(cx - k, cy - k * 0.4, k * 2, k * 1.5);
+            c.strokeStyle = 'rgba(255,255,255,.55)';
+            c.lineWidth = k * 0.4;
+            c.beginPath();
+            c.arc(cx, cy - k * 0.4, k * 0.65, Math.PI, 0);
+            c.stroke();
+          }
+          if (pe) {
+            c.strokeStyle = C.rojo;
+            c.lineWidth = 9;
+            c.beginPath();
+            c.moveTo(x + 8, y + 8);
+            c.lineTo(x + w - 8, y + h - 8);
+            c.moveTo(x + w - 8, y + 8);
+            c.lineTo(x + 8, y + h - 8);
+            c.stroke();
+          }
+          const nom = z.n.replace(/^(el|la|los|las) /, '');
+          let s2 = 21;
+          c.font = `800 ${s2}px ${Lamina.letraTexto}`;
+          while (c.measureText(nom).width > w - 12 && s2 > 11) c.font = `800 ${--s2}px ${Lamina.letraTexto}`;
+          c.fillStyle = ab && !pe ? C.tinta : '#fff';
+          c.textAlign = 'center';
+          c.fillText(nom[0].toUpperCase() + nom.slice(1), x + w / 2, y + s2 + 5);
+          c.textAlign = 'left';
+        });
+        // gente y cruces
+        const g = e.gente.filter(q => q[1] === z.n).map(q => [q[0], 0]),
+          d = e.cruces.filter(q => q[0] !== undefined && q[1] === z.n).map(q => [q[0], 1]),
+          l = [...g, ...d];
+        if (!l.length || pe) continue;
+        const top = y + 32,
+          hh = h - 38,
+          nc = Math.max(1, Math.min(l.length, Math.ceil(Math.sqrt((l.length * w) / Math.max(hh, 20))))),
+          nf = Math.ceil(l.length / nc),
+          r = Math.min(34, (w / nc) * 0.44, (hh / nf) * 0.44);
+        l.forEach(([id, m], i) => {
+          const f = Math.floor(i / nc),
+            en = f === nf - 1 ? l.length - f * nc : nc;
+          Lamina.medallon(
+            c,
+            id,
+            x + w / 2 + ((i % nc) - (en - 1) / 2) * r * 2.25,
+            top + hh / 2 + (f - (nf - 1) / 2) * r * 2.2,
+            r * 0.9,
+            {
+              gris: m,
+              cruz: m,
+              aro: e.pro === id ? C.rojo : undefined
+            }
+          );
+        });
+      }
+      // texto, pista del cerebro y nota del cuaderno
+      const tx = V ? 34 : mx + mw + 30,
+        tw = V ? A - 68 : A - tx - 36,
+        ty = V ? y0 + mh + 28 : y0 - 6,
+        fin = Lamina.alto0 - 66,
+        cajas = [[e.text, '#fffaf0', C.tinta, e.text.length + 60]];
+      if (e.negra) cajas.push([`**Sobre el cerebro del juego.** ${e.negra}`, '#2b1024', C.papel, e.negra.length + 40]);
+      if (e.nota)
+        cajas.push([
+          `**${Lamina.clase[e.nota.id].name}**: «${e.nota.t.replace(/\.$/, '')}».`,
+          C.laton,
+          C.tinta,
+          e.nota.t.length + 40,
+          e.nota.id
+        ]);
+      const tot = cajas.reduce((a, b) => a + Math.max(b[3], 90), 0),
+        alto = fin - ty - (cajas.length - 1) * 16;
+      let y = ty;
+      for (const [q, bg, col, n, quien] of cajas) {
+        const h = ex ? (alto * Math.max(n, 90)) / tot : Math.min(alto, V ? alto : 420),
+          f = quien === undefined ? 0 : Math.min(h - 24, 110);
+        Lamina.caja(c, tx, y, tw - 6, h - 8, bg, C.tinta);
+        if (f) Lamina.retrato(c, quien, tx + 14, y + (h - f) / 2 - 2, f * 0.86, f - 8, { luz: 0 });
+        Lamina.parrafo(c, q, tx + 22 + f, y + 8, tw - 52 - f, h - 28, {
+          max: V ? 34 : 32,
+          col,
+          neg: bg === '#2b1024' ? C.laton : C.rojo2
+        });
+        y += h + 16;
+      }
+      Lamina.contorno = su;
+    },
+    // Ratos: hasta cuatro escenas pequeñas en una lámina
+    ratos(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        n = e.ratos.length,
+        t = Lamina.titulo(c, e.title, 44, V ? 92 : 78, A - 88, V ? 60 : 54, Lamina.color.laton),
+        y0 = (V ? 92 : 78) + t.h - t.s * 0.5,
+        col = V || n < 2 ? 1 : n === 2 ? 1 : 2,
+        f = Math.ceil(n / col),
+        w = (A - 84 - (col - 1) * 24) / col,
+        h = Math.min(V ? 330 : 320, (Lamina.alto0 - y0 - 58) / f);
+      e.ratos.forEach((q, i) => {
+        const x = 42 + (i % col) * (w + 24),
+          y = y0 + Math.floor(i / col) * h,
+          hh = h - 24,
+          som = q.s > 0 ? '#0f7072' : q.s < 0 ? Lamina.color.rojo : Lamina.color.tinta;
+        Lamina.caja(c, x, y, w - 8, hh, '#fffaf0', som);
+        const k = q.who.length,
+          r = Math.min(hh - 30, k > 2 ? w * 0.145 : k > 1 ? w * 0.19 : w * 0.28, 170);
+        q.who.forEach((id, j) =>
+          Lamina.retrato(c, id, x + 14 + j * r * 0.94, y + 14, r * 0.9, Math.min(hh - 32, r * 1.25), { luz: 0 })
+        );
+        if (q.s && k === 2) Lamina.signoRelacion(c, x + 14 + r * 0.93, y + Math.min(hh - 32, r * 1.25) + 2, q.s, 17);
+        const tx = x + 30 + k * r * 0.94,
+          tw = w - (tx - x) - 30,
+          cab = q.est ? 40 : 0;
+        if (cab) Lamina.parrafo(c, `**${q.est}**`, tx, y + 10, tw, 38, { max: 27, neg: som, arriba: 1 });
+        Lamina.parrafo(c, q.t, tx, y + 8 + cab, tw, hh - 22 - cab, {
+          max: V ? 32 : 30,
+          neg: Lamina.color.tinta,
+          arriba: cab ? 1 : 0
+        });
+      });
+    },
+    // Autopsia: la víctima en el centro y una etiqueta por cada pista
+    autopsia(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        id = e.who[0],
+        n = e.hall.length,
+        C = Lamina.color,
+        pw = V ? 250 : 300,
+        t = Lamina.titulo(c, e.title, V ? 320 : 56, V ? 110 : 84, V ? A - 370 : A - 112, V ? 58 : 52, C.rojo),
+        py = V ? 60 : 112;
+      Lamina.retrato(c, id, V ? 46 : 56, py, pw, V ? 260 : 400, { gris: 1 });
+      Lamina.nombre(c, id, (V ? 46 : 56) + pw / 2, py + (V ? 260 : 400) + 38, pw, C.tinta);
+      const cx = V ? 320 : 56,
+        cy = V ? 110 + t.h - t.s * 0.3 : 572;
+      Lamina.parrafo(
+        c,
+        `**${e.causa}.** Compara esto con las fichas. Una de estas pistas puede ser una trampa.`,
+        cx,
+        cy,
+        V ? A - 370 : pw + 10,
+        V ? 320 - cy : 150,
+        {
+          max: V ? 28 : 26,
+          neg: C.rojo2,
+          arriba: 1
+        }
+      );
+      const x = V ? 46 : 400,
+        y0 = V ? 384 : 108,
+        w = V ? A - 92 : A - x - 50,
+        col = 1,
+        h = Math.min(V ? 190 : 150, (Lamina.alto0 - y0 - 76) / Math.ceil(n / col));
+      e.hall.forEach(([a, b], i) => {
+        const y = y0 + i * h;
+        Lamina.caja(c, x, y, w - 6, h - 16, i % 2 ? '#fff1dc' : '#ffe4a3', C.tinta);
+        Lamina.anima(c, 'luz', x + 10, y + 8, 40, 40, () => {
+          c.fillStyle = C.rojo;
+          c.beginPath();
+          c.arc(x + 32, y + (h - 16) / 2, 20, 0, 7);
+          c.fill();
+          c.fillStyle = C.papel;
+          c.font = `22px ${Lamina.letraTitulo}`;
+          c.textAlign = 'center';
+          c.fillText(i + 1, x + 32, y + (h - 16) / 2 + 8);
+          c.textAlign = 'left';
+        });
+        Lamina.parrafo(c, `**${a}.** ${b}`, x + 66, y + 4, w - 96, h - 28, { max: V ? 31 : 29, neg: C.rojo2 });
+      });
+    },
+    // Quién lleva la historia
+    prota(c, e) {
+      const V = Lamina.enVertical,
+        A = Lamina.ancho0,
+        [id, viejo] = e.who,
+        p = Lamina.clase[id],
+        C = Lamina.color;
+      Lamina.poligono(
+        c,
+        V
+          ? [
+              [0, 520],
+              [A, 400],
+              [A, 860],
+              [0, 980]
+            ]
+          : [
+              [0, 420],
+              [A, 250],
+              [A, 640],
+              [0, 760]
+            ],
+        C.rojo
+      );
+      const w = V ? 480 : 420,
+        h = V ? 560 : 560,
+        x = V ? (A - w) / 2 : 80,
+        y = V ? 190 : 120;
+      Lamina.retrato(c, id, x, y, w, h, { sombra: C.laton });
+      if (viejo !== undefined) Lamina.retrato(c, viejo, V ? 40 : 30, y + h - 190, 150, 170, { gris: 1, cruz: 1, luz: 0 });
+      Lamina.etiqueta(c, e.title, V ? 46 : 560, V ? 50 : 70, V ? 48 : 42, 'negro');
+      const tx = V ? 50 : 560,
+        tt = Lamina.titulo(c, p.name, tx, V ? 830 : 220, V ? A - 100 : 590, V ? 78 : 76, C.papel),
+        y1 = (V ? 830 : 220) + tt.h - tt.s * 0.4,
+        fi = [
+          rolDe(p),
+          forma(Contenido.caracteres[p.pers].nombre, p.g).toLowerCase(),
+          ...p.apt.map(k => forma(Contenido.aptitudes[k].nombre, p.g).toLowerCase())
+        ]
+          .filter(Boolean)
+          .join(', ');
+      Lamina.caja(c, tx - 4, y1, V ? A - 92 : 580, Lamina.alto0 - y1 - 80, '#fffaf0', C.tinta);
+      Lamina.parrafo(c, `${e.text} **${fi}.**`, tx + 30, y1 + 10, V ? A - 164 : 510, Lamina.alto0 - y1 - 110, {
+        max: 36,
+        neg: C.rojo2
+      });
+    },
     // Lo que se ve la tarde del crimen: una ficha por persona
     tarde(c, e) {
       const V = Lamina.enVertical,
@@ -87,33 +349,6 @@
           y = V ? oy + i * oh : oy;
         Lamina.caja(c, x, y, ow, oh - (V ? 24 : 0), i ? Lamina.color.papel : Lamina.color.laton, Lamina.color.tinta);
         Lamina.parrafo(c, `**${o}**`, x + 30, y + 8, ow - 64, oh - (V ? 42 : 20), { max: 42, neg: Lamina.color.tinta });
-      });
-    },
-    // Fin de capítulo: solo lo que ha cambiado
-    parte(c, e) {
-      const V = Lamina.enVertical,
-        A = Lamina.ancho0,
-        t = Lamina.titulo(c, e.title, 70, V ? 130 : 110, A - 140, V ? 84 : 76, Lamina.color.rojo),
-        y0 = (V ? 130 : 110) + t.h - t.s * 0.6;
-      Lamina.parrafo(c, e.text, 72, y0, A - 144, 50, { max: 31, arriba: 1 });
-      const n = e.filasP.length,
-        y1 = y0 + 66,
-        h = Math.min(V ? 200 : 150, (Lamina.alto0 - y1 - 84) / n),
-        r = h - 26;
-      e.filasP.forEach((f, i) => {
-        const y = y1 + i * h,
-          x0 = 72;
-        c.fillStyle = f.duda ? Lamina.color.laton : 'rgba(27,15,18,.14)';
-        c.fillRect(x0, y + h - 8, A - 144, f.duda ? 6 : 3);
-        f.who.forEach((id, j) =>
-          Lamina.retrato(c, id, x0 + j * (r * 0.92), y + 4, r * 0.86, r, { luz: 0, gris: !!e.estado[id] })
-        );
-        if (!f.who.length)
-          Lamina.anima(c, 'dir', x0, y, r * 1.4, r, () => Lamina.signoDuda(c, x0 + r * 0.45, y + r * 0.5, r * 0.42));
-        const x = x0 + r * 1.86 + 14,
-          nm = f.who.map(id => `**${Lamina.clase[id].name}**`),
-          et = nm.length ? nm.join(' y ') + '. ' : '';
-        Lamina.parrafo(c, et + f.t, x, y, A - x - 76, h - 12, { max: V ? 32 : 30, neg: Lamina.color.rojo2 });
       });
     },
     tablaP(c, e) {
@@ -645,18 +880,21 @@
       Lamina.parrafo(c, e.text, 60, 676, 1080, 64, { col: Lamina.colorTexto(e.ph), neg: Lamina.colorTexto(e.ph), max: 32 });
     },
     mapa(c, e) {
-      Lamina.titulo(c, e.title, 70, 84, 700, 52, Lamina.color.rojo);
+      const f = e.filasP || [],
+        n = f.length;
+      Lamina.titulo(c, e.title, 70, 84, 420, 56, Lamina.color.rojo);
+      Lamina.parrafo(c, e.text, 500, 40, 630, 50, { max: 26 });
       Lamina.mapaRelaciones(
         c,
         Lamina.clase.filter(p => !e.estado[p.id]).map(p => p.id),
-        e.rel,
-        60,
+        Lamina.lazosFuertes(e),
+        40,
         100,
-        1080,
+        n ? 740 : 1120,
         600,
         e.estado
       );
-      Lamina.parrafo(c, e.text, 700, 40, 440, 50, { max: 26 });
+      Lamina.novedades(c, f, 800, 120, 340, 560, e);
       Lamina.leyenda(c, 70, 735);
     },
     muchos(c, e) {

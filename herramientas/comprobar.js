@@ -45,6 +45,22 @@ for (const [k, d] of Object.entries(C.decisiones)) {
   tiene('Decisión ' + k, d, 'titulo', 'pregunta', 'opciones');
   if (d.opciones?.length !== 2) falla(`Decisión ${k}: necesita dos opciones`);
 }
+for (const [k, m] of Object.entries(C.mapas)) {
+  tiene('Mapa ' + k, m, 'nombre', 'lugar', 'g', 'descripcion', 'empieza', 'historias', 'zonas', 'peligro', 'salida');
+  if (m.zonas.length < 8) falla(`Mapa ${k}: necesita al menos 8 zonas`);
+  m.historias.forEach(h => C.tramas.some(t => t.id === h) || falla(`Mapa ${k}: la historia «${h}» no existe`));
+  m.zonas.forEach((z, i) =>
+    m.zonas.forEach(
+      (y, j) =>
+        j > i &&
+        z.x < y.x + y.w &&
+        y.x < z.x + z.w &&
+        z.y < y.y + y.h &&
+        y.y < z.y + z.h &&
+        falla(`Mapa ${k}: ${z.n} y ${y.n} se pisan en el plano`)
+    )
+  );
+}
 for (const [k, x] of Object.entries(C.senales)) tiene('Señal ' + k, x, 'porque', 've', 'dice', 'confiesa');
 C.pistasFalsas.forEach(x => x.length === 4 || falla(`Pista falsa «${x[0]}»: falta la respuesta`));
 
@@ -69,6 +85,7 @@ for (let s = 1; s <= total && fallos.length < 40; s++) {
       talento: tal[(s * 5 + i * 7) % tal.length],
       pers: car[(s + i * 3) % car.length],
       foto: i % 2 ? 'x' : '',
+      edad: s % 3 ? 18 + ((i * 3) % 4) : 18 + ((i * 7) % 40),
       apt: []
     })),
     talentos: s % 5 > 0,
@@ -83,6 +100,8 @@ for (let s = 1; s <= total && fallos.length < 40; s++) {
     fallo: s % 5 === 1 ? 'muere' : 'sigue',
     guion: gui[s % gui.length],
     director: dir[s % dir.length],
+    mapa: ['azar', ...Object.keys(C.mapas)][s % 7],
+    edades: s % 4 > 0,
     ritmo: s % 2 ? 'grano' : 'completo',
     papel: s % 7 < 2 ? 'mira' : 'decide',
     prota: s % 3 ? 'azar' : '0'

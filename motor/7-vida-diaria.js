@@ -118,7 +118,7 @@ Motor.parte(J => {
         continue;
       }
       const l = o.p ? 'pareja' : v >= 3.5 ? 'amigos' : v <= -3.5 ? 'enemigos' : null;
-      if (l && J.quedaAlguno(Contenido.conversaciones[l]) && J.azar.si(0.4)) {
+      if (!J.grano && l && J.quedaAlguno(Contenido.conversaciones[l]) && J.azar.si(0.4)) {
         const t = J.sinRepetir(Contenido.conversaciones[l]);
         J.sumaAfinidad(a, b, l === 'enemigos' ? -1 : 1);
         yield J.conversacion('dia', t[0], [

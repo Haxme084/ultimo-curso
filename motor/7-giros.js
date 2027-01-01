@@ -15,7 +15,13 @@ Motor.parte(J => {
       .forEach(c => J.sumaAfinidad(c, t.c, t.k.afinidad, 'lo del topo'));
     t.m = m;
     J.sorpresas.push([t.real || t.c, t.k.nombre]);
-    return J.lamina('escena', 'rojo', t.k.titulo, J.rellena(t.k.revelacion, m), { who: m.U ? [t.c, m.U] : [t.c] });
+    const b = m.U || J.amigos(t.c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(c => c !== t.c)),
+      q = t.k.explica;
+    return J.conversacion('rojo', t.k.titulo, [
+      [t.c, J.rellena(t.k.revelacion, m)],
+      [b, q[0]],
+      [t.c, q[1]]
+    ]);
   };
 
   function* giros() {
@@ -34,16 +40,10 @@ Motor.parte(J => {
       c.pers = g[1];
       J.apuntaCambio(c);
       J.sorpresas.push([c, `De ${an.toLowerCase()} a ${forma(J.caracter(c).nombre, c.g).toLowerCase()}`]);
-      yield J.lamina('escena', 'rojo', g[2], J.rellena(g[3], { A: c }), { who: [c] });
       const q = Contenido.caracteres[g[1]].alCambiar,
         b = J.amigos(c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(z => z !== c));
-      if (q) {
-        J.sumaAfinidad(b, c, 1, 'aquella charla');
-        yield J.conversacion('papel', J.azar.de(['El motivo', 'Alguien pregunta por fin', 'Lo que había pasado']), [
-          [b, q[0]],
-          [c, q[1]]
-        ]);
-      }
+      J.sumaAfinidad(b, c, 1, 'aquella charla');
+      yield J.conversacion('rojo', g[2], [[c, J.rellena(g[3], { A: c })], q && [b, q[0]], q && [c, q[1]]]);
       return;
     }
     const c = J.azar.mez(l.filter(z => z.tal || z.libre))[0];
@@ -57,11 +57,11 @@ Motor.parte(J => {
     c.girado = 1;
     J.apuntaCambio(c);
     J.sorpresas.push([c, `${t[1]}: ${rolDe(c)}`]);
-    yield J.lamina('escena', 'rojo', t[1], J.rellena(t[2], { A: c, O: an, R: rolDe(c) }), { who: [c] });
     const q = J.sinRepetir(Contenido.porTalento[t[0]]),
       b = J.amigos(c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(z => z !== c));
     J.sumaAfinidad(b, c, 1, 'lo del talento oculto');
-    yield J.conversacion('papel', J.azar.de(['Por qué lo escondía', 'La pregunta que tocaba', 'Nadie esconde algo porque sí']), [
+    yield J.conversacion('rojo', t[1], [
+      [c, J.rellena(t[2], { A: c, O: an, R: rolDe(c) })],
       [b, q[0]],
       [c, q[1]]
     ]);

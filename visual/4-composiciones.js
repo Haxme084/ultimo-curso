@@ -230,6 +230,48 @@
       may = t => t[0].toUpperCase() + t.slice(1);
     return `**${h}**. ${may(l)}. ${may(c)}. Arma: **${a}**.`;
   };
+  // Para que la red se lea: las parejas, lo que viene de antes y los dos lazos más fuertes de cada persona
+  Lamina.lazosFuertes = e => {
+    const l = Object.entries(e.rel)
+        .map(([k, o]) => [k, o, ...k.split('-').map(Number)])
+        .filter(x => !e.estado[x[2]] && !e.estado[x[3]])
+        .sort((a, b) => Math.abs(b[1].v) - Math.abs(a[1].v)),
+      n = {},
+      r = {};
+    for (const [k, o, a, b] of l)
+      if (o.p || o.a || o.est || (n[a] || 0) < 2 || (n[b] || 0) < 2) {
+        r[k] = o;
+        n[a] = (n[a] || 0) + 1;
+        n[b] = (n[b] || 0) + 1;
+      }
+    return r;
+  };
+  // Lo que ha cambiado en el capítulo, junto a la red
+  Lamina.novedades = (c, f, x, y, w, h, e) => {
+    const k = h / Math.max(f.length, w < 500 ? 3 : 1),
+      g = w < 500;
+    f.forEach((q, i) => {
+      const yy = y + i * k,
+        r = g ? 76 : Math.min(k - 12, 78);
+      c.fillStyle = q.duda ? 'rgba(255,191,31,.4)' : 'rgba(27,15,18,.08)';
+      c.fillRect(x, yy, w, k - 10);
+      q.who.forEach((id, j) =>
+        Lamina.retrato(c, id, x + 10 + j * r * 0.92, yy + 8, r * 0.84, g ? r : k - 26, { luz: 0, gris: !!e.estado[id] })
+      );
+      const nm = q.who.map(id => `**${Lamina.clase[id].name}**`).join(' y ');
+      if (g)
+        Lamina.parrafo(c, `${nm}. ${q.t}`, x + 12, yy + r + 12, w - 24, k - r - 28, {
+          max: 25,
+          neg: Lamina.color.rojo2,
+          arriba: 1
+        });
+      else
+        Lamina.parrafo(c, `${nm}. ${q.t}`, x + 24 + r * 1.84, yy + 2, w - r * 1.84 - 40, k - 14, {
+          max: 27,
+          neg: Lamina.color.rojo2
+        });
+    });
+  };
   // Un interrogante en un círculo, para lo que falta por saber
   Lamina.signoDuda = (c, x, y, r) => {
     c.fillStyle = Lamina.color.tinta;
@@ -435,9 +477,9 @@
     c.font = `700 32px ${Lamina.letraTexto}`;
     c.fillStyle = Lamina.color.papel;
     c.fillText(e.text, M, 70);
-    c.font = `600 24px ${Lamina.letraTexto}`;
+    c.font = `600 21px ${Lamina.letraTexto}`;
     c.textAlign = 'right';
-    c.fillText(`${R.guion}, con ${R.director}`, Lamina.ancho0 - M, 70);
+    c.fillText(`${R.mapa && R.mapa !== e.text ? R.mapa + '. ' : ''}${R.guion}, con ${R.director}`, Lamina.ancho0 - M, 70);
     c.textAlign = 'left';
     Lamina.titulo(c, R.T, M, 150, A, 72, Lamina.color.laton);
     c.font = `600 30px ${Lamina.letraTexto}`;

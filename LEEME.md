@@ -17,8 +17,10 @@ Cambia un texto, guarda y recarga la página.
 | Textos de pistas y coartadas | `contenido/investigacion.js` |
 | Discusiones de los juicios | `contenido/juicios.js` |
 | Decisiones, marcas, señales antes del crimen y protagonista | `contenido/decisiones.js` |
+| Mapas, zonas, peligros y la historia de fondo | `contenido/mapas.js` |
+| Pistas que deja el cuerpo | `contenido/autopsia.js` |
 | Directores | `contenido/directores.js` (dibujo en `visual/3-directores.js`) |
-| Giros, topos, planes de partida, trama | `contenido/giros.js` |
+| Giros, topos, planes de partida, mensajes de muertos | `contenido/giros.js` |
 | Datos de la ficha (mano, calzado, colonia...) | `contenido/rasgos.js` |
 | Nombres del reparto de ejemplo | `contenido/reparto.js` |
 | Reglas del juego | `motor/` (un archivo por fase) |
@@ -66,6 +68,16 @@ ve: ['Le ha cambiado a {V} la sal por azúcar. Dos veces.', ...],
 ```
 
 `ve` es lo que se ve esa tarde, `dice` lo que contesta en el juicio y `confiesa` lo que suelta si era quien mató.
+
+**Un mapa.** En `contenido/mapas.js`, copia un bloque de `Contenido.mapas`. Cada zona lleva nombre, fondo y su sitio en un plano de 12 x 8:
+
+```js
+{ n: 'la sala de espejos', d: 'pasillo', x: 0, y: 0, w: 4, h: 2 },
+```
+
+Las cinco primeras empiezan abiertas. En `historias` van los `id` de las tramas que pueden salir ahí.
+
+**Una relación con edades.** En `contenido/relaciones.js`, `edad: { mayor: 27, dif: 6 }` pide que alguien tenga 27 o más y que se lleven 6 años. También valen `min` (los dos) y `max` (diferencia máxima).
 
 **Un archivo nuevo.** Añádelo también a la lista de `<script>` del final de `index.html`.
 

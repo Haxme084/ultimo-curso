@@ -13,6 +13,7 @@ Motor.parte(J => {
   J.romance = J.cfg.romance === 'no' ? '' : J.cfg.romance || 'basto';
   J.sigueSiFalla = J.cfg.fallo !== 'muere';
   J.hayGiros = J.cfg.giros;
+  J.edades = J.cfg.edades !== false; // si las edades cuentan para elegir relaciones y secretos
   J.grano = J.cfg.ritmo !== 'completo'; // «Al grano»: solo crimen, juicio y tramas principales
   const q0 = J.azar.mez(Contenido.queridos),
     s0 = J.azar.mez(Contenido.secretos);

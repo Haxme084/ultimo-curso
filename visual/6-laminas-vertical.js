@@ -489,18 +489,21 @@
       Lamina.parrafo(c, e.text, 50, 1030, 800, 100, { col: Lamina.colorTexto(e.ph), neg: Lamina.colorTexto(e.ph), max: 36 });
     },
     mapa(c, e) {
-      const y = cabV(c, e, Lamina.color.rojo);
+      const y = cabV(c, e, Lamina.color.rojo),
+        n = (e.filasP || []).length,
+        ab = n ? 250 : 0;
       Lamina.parrafo(c, e.text, 50, y, 800, 44, { max: 30, arriba: 1 });
       Lamina.mapaRelaciones(
         c,
         Lamina.clase.filter(p => !e.estado[p.id]).map(p => p.id),
-        e.rel,
+        Lamina.lazosFuertes(e),
         20,
         y + 50,
         Lamina.ancho0 - 40,
-        960 - y,
+        960 - y - ab,
         e.estado
       );
+      if (n) Lamina.novedades(c, e.filasP, 50, 1085 - ab, 800, ab, e);
       Lamina.leyenda(c, 50, 1120);
     },
     ganador(c, e) {

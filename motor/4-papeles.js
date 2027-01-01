@@ -8,7 +8,10 @@ Motor.parte(J => {
   if (J.cfg.cerebro === 'azar') J.cerebro = J.azar.de(J.clase);
   else if (J.cfg.cerebro !== 'no') J.cerebro = J.clase[+J.cfg.cerebro] || J.azar.de(J.clase);
   if (J.cerebro && J.hayGiros && J.total >= 10) J.puedeFingir = J.azar.si(J.guion === 'cascada' ? 0.5 : 0.15);
-  J.trama = J.sinRepetir(Contenido.tramas);
+  J.mapaId = Contenido.mapas[J.cfg.mapa] ? J.cfg.mapa : J.azar.de(Object.keys(Contenido.mapas));
+  J.mapa = Contenido.mapas[J.mapaId];
+  J.sitio = J.cfg.nombre && J.cfg.nombre !== 'Academia Campanario' ? J.cfg.nombre : J.mapa.nombre;
+  J.trama = J.sinRepetir(Contenido.tramas.filter(t => J.mapa.historias.includes(t.id)));
   J.papeles = J.trama.papeles.slice();
   J.maxCapitulos = Math.min({ corta: 3, clasica: 5, larga: 7 }[J.cfg.duracion] || 5, J.guion === 'tranquilo' ? 3 : 9);
   J.fallo = { facil: 0.03, tensa: 0.14, caos: 0.33 }[J.cfg.clase] ?? 0.03;
@@ -44,8 +47,11 @@ Motor.parte(J => {
     .split('\n')
     .map(s => s.trim())
     .filter(Boolean);
-  J.zonas = J.azar.mez(Contenido.zonas);
+  J.zonas = J.mapa.zonas.map(z => [z.n, z.d]); // [nombre, fondo]
   J.zonasAbiertas = J.zonas.splice(0, 5);
+  J.zonasPerdidas = [];
+  J.cruces = []; // dónde ha muerto cada cual
+  J.capituloPeligro = 2 + J.azar.int(2);
   J.muere = (c, tipo, por) => {
     c.fin = [tipo, J.capitulo, por ? por.id : null];
   };
@@ -92,6 +98,11 @@ Motor.parte(J => {
       ])
     : [];
   J.pistasCerebroDadas = [];
+  J.pistaNegra = () => {
+    const p = J.pistasCerebro.shift();
+    if (p) J.pistasCerebroDadas.push(p);
+    return p && J.pule(p.text);
+  };
   J.pistaDelCerebro = c => {
     const p = J.pistasCerebro.shift();
     if (!p) return null;

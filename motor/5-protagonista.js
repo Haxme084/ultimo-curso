@@ -22,13 +22,21 @@ Motor.parte(J => {
   J.presentaProta = function* () {
     if (!J.prota) return;
     const P = J.prota;
-    yield J.lamina(
-      'escena',
-      'dia',
-      'Un cuaderno en blanco',
-      J.rellena(J.azar.de(Contenido.protagonista.empieza), { P, Q: P.quer }),
-      { who: [P], prota: 1 }
-    );
+    yield J.lamina('prota', 'dia', 'Protagonista', J.rellena(Contenido.protagonista.empieza, { P, Q: P.quer }), {
+      who: [P],
+      prota: 1
+    });
+  };
+  // Lo que apunta esa noche en el cuaderno, según sus relaciones
+  J.notaProta = () => {
+    const P = J.prota;
+    if (!P || P.fin) return undefined;
+    const N = Contenido.protagonista.notas,
+      am = J.amigos(P, J.vivos(), 2.5)[0],
+      en = J.enemigos(P, J.vivos())[0],
+      pa = am && J.relacion(P, am).p,
+      k = pa ? 'pareja' : en && (!am || J.azar.si(0.5)) ? 'enemigo' : am ? 'amigo' : 'nadie';
+    return { id: P.id, t: J.sinNegrita(J.pule(J.rellena(J.sinRepetir(N[k]), { B: k === 'enemigo' ? en : am || P }))) };
   };
   J.heredero = l => {
     const v = (l || J.vivos()).filter(c => c !== J.prota && !c.fin);
@@ -44,7 +52,7 @@ Motor.parte(J => {
     J.prota = B;
     J.sucesor = null;
     J.protas.push([B, J.capitulo]);
-    yield J.lamina('escena', 'papel', 'El cuaderno cambia de manos', J.rellena(T[P.fin[0]] || T.otro, { P, B }), {
+    yield J.lamina('prota', 'dia', 'Cambio de protagonista', J.rellena(T[P.fin[0]] || T.otro, { P, B }), {
       who: [B, P],
       prota: 1
     });

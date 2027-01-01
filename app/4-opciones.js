@@ -122,7 +122,7 @@ $('bVac').onclick = () => {
 for (const [id, k] of Object.entries(CAMPOS))
   $(id).addEventListener($(id).type === 'checkbox' || $(id).tagName === 'SELECT' ? 'change' : 'input', () => {
     estado.opc[k] = $(id).type === 'checkbox' ? $(id).checked : $(id).value;
-    if (k === 'talentos') dibujaReparto();
+    if (k === 'talentos' || k === 'edades') dibujaReparto();
     ayuda();
     guarda();
   });
@@ -133,6 +133,10 @@ const ponOpc = () => {
   ayuda();
 };
 $('oGui').replaceChildren(...Object.entries(Contenido.guiones).map(([v, t]) => crea('option', { value: v, textContent: t[0] })));
+$('oMap').replaceChildren(
+  crea('option', { value: 'azar', textContent: 'Sorpresa' }),
+  ...Object.entries(Contenido.mapas).map(([v, t]) => crea('option', { value: v, textContent: t.nombre }))
+);
 $('oDir').replaceChildren(
   crea('option', { value: 'azar', textContent: 'Sorpresa' }),
   ...Object.entries(Contenido.directores).map(([v, t]) => crea('option', { value: v, textContent: t.nombre }))
@@ -140,6 +144,8 @@ $('oDir').replaceChildren(
 function ayuda() {
   $('oGuiT').textContent = Contenido.guiones[estado.opc.guion]?.[1] || '';
   $('oDirT').textContent = Contenido.directores[estado.opc.director]?.descripcion || 'Cada uno da órdenes a su manera.';
+  $('oMapT').textContent =
+    Contenido.mapas[estado.opc.mapa]?.descripcion || 'Cada mapa tiene sus zonas, su peligro y su historia.';
   const mira = estado.opc.papel === 'mira';
   $('oRitT').textContent =
     estado.opc.ritmo === 'completo'

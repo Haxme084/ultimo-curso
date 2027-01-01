@@ -5,6 +5,29 @@ Motor.parte(J => {
   const gente = (...x) => J.vivos().filter(c => !x.includes(c) && (c !== J.prota || J.vivos().length < 6));
   // Cada una devuelve null si no toca, o { m: papeles, hace: [opción 0, opción 1] }. «hace» devuelve 'nada' para usar el otro texto.
   const CUANDO = {
+    peligro(hoy) {
+      // el propio sitio se vuelve peligroso: alguien se la juega o se pierde una zona
+      if (J.capitulo < J.capituloPeligro || usadas.has('peligro') || J.zonasAbiertas.length < 6) return null;
+      const A = J.azar.de(gente()),
+        z = J.azar.de(J.zonasAbiertas.slice(0, -1)),
+        d = J.mapa.peligro;
+      return {
+        d,
+        m: { A, Z: z[0] },
+        hace: [
+          () => {
+            const bien = J.azar.si(0.45);
+            if (!bien) J.ponMarca(A, / mano/.test(d.opciones[0].pasa) ? 'mano' : 'cojera');
+            J.sumaAfinidad(A, J.azar.de(gente(A)), 3, 'la noche del peligro');
+            return bien ? 'nada' : '';
+          },
+          () => {
+            J.zonasAbiertas = J.zonasAbiertas.filter(x => x !== z);
+            J.zonasPerdidas.push(z[0]);
+          }
+        ]
+      };
+    },
     aviso(hoy) {
       if (J.vivos().length < 7) return null;
       const real = J.azar.si(0.6) && hoy.plan.V !== J.prota,
@@ -163,7 +186,7 @@ Motor.parte(J => {
           () => {
             if (!suerte) return null;
             const x = J.papeles.shift();
-            return J.lamina('archivo', 'papel', x[0], x[1], { who: [A], lore: 1 });
+            return J.lamina('archivo', 'papel', x[0], J.rellena(x[1], { A }), { who: [A], lore: 1 });
           }
         ]
       };
@@ -193,14 +216,16 @@ Motor.parte(J => {
   J.decision = function* (hoy) {
     let x = null,
       k;
-    for (k of J.azar.mez(Object.keys(CUANDO)).sort((a, b) => usadas.has(a) - usadas.has(b))) {
+    for (k of J.azar
+      .mez(Object.keys(CUANDO))
+      .sort((a, b) => usadas.has(a) - usadas.has(b) || (b === 'peligro') - (a === 'peligro'))) {
       x = CUANDO[k](hoy);
       if (x) break;
     }
     if (!x) return;
     usadas.add(k);
-    const d = D[k],
-      w = Object.values(x.m),
+    const d = x.d || D[k],
+      w = Object.values(x.m).filter(c => c.name),
       pon = s => J.rellena(s, x.m),
       P = J.prota;
     let i;

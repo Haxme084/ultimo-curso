@@ -264,8 +264,16 @@ const Efectos = (() => {
           luz('#1b0f12', 0.6, 0.4);
           cont = sube('mota', ['#ff9d5c', '#ffe9a8'], 12, [4, 9]);
         },
-        parte() {
+        plano() {
           clase('cae');
+        },
+        autopsia() {
+          clase('golpe', 380);
+        },
+        prota() {
+          clase('zoom');
+          luz('#ffbf1f', 0.8, 0.4);
+          golpe(30, W * 0.3, cy, 'estrella', COL, 520);
         },
         caso() {
           clase('golpe', 380);

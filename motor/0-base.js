@@ -97,7 +97,7 @@ const efecto = (c, cual) =>
     SUMAN[cual] ? 0 : 1
   );
 function reparto(cfg, r) {
-  const usa = r.mez(Object.keys(RASGOS)).slice(0, 4);
+  const usa = r.mez(Object.keys(RASGOS)).slice(0, 5);
   const P = cfg.reparto.map((c, i) => {
     const t = cfg.talentos ? c.talento : '',
       T = t && Contenido.talentos[t],
@@ -105,6 +105,7 @@ function reparto(cfg, r) {
         id: i,
         num: i + 1,
         foto: !!c.foto,
+        edad: Math.max(18, Math.min(99, Math.round(+c.edad) || 18)),
         name: c.nombre,
         g: c.g,
         tal: T ? t : '',

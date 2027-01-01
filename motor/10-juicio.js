@@ -29,22 +29,36 @@ Motor.parte(J => {
       J.sumaAfinidad(H, z.B, z.k.afinidad, 'lo que contó en el juicio');
       J.sumaAfinidad(hoy.acusador, H, -1);
       J.sorpresas.push([H, z.k.titulo]);
-      yield J.conversacion('rojo', hoy.falsaPista[0], [
+      const e = J.conversacion('rojo', z.k.titulo, [
         [hoy.acusador, acusa],
-        [H, '«Anoche no maté a nadie. Estaba con lo mío. Y preferiría no contarlo».'],
-        [z.B, '«Pues cuéntalo. O lo cuento yo».']
+        [H, '«No maté a nadie. Escondía otra cosa». Y por fin la cuenta.'],
+        [z.B, J.rellena(z.k.verdad, { A: H, B: z.B })]
       ]);
-      yield J.lamina('escena', 'rojo', z.k.titulo, J.rellena(z.k.verdad, { A: H, B: z.B }), { who: [H, z.B], rel2: 1, fondo: 1 });
+      e.fondo = 1;
+      yield e;
     } else {
       const Q =
           J.amigos(H, hoy.inocentes, -2).filter(c => c !== hoy.acusador)[0] || J.azar.de(hoy.inocentes.filter(c => c !== H)),
         t = hoy.falsaPista[3];
       if (Q && t.includes('{Q}')) J.sumaAfinidad(H, Q, 1.5, 'la coartada del juicio');
-      yield J.conversacion('rojo', hoy.falsaPista[0], [
-        [hoy.acusador, acusa],
-        [H, J.rellena(t, { V: hoy.victima, Q: Q || hoy.acusador, H })],
-        [hoy.acusador, J.sinRepetir(Contenido.fueraDeLista)]
-      ]);
+      yield J.conversacion(
+        'rojo',
+        J.sinRepetir([
+          '¿Qué hacías anoche?',
+          'Explícate',
+          'Eso es tuyo',
+          'Había una razón',
+          'No es lo que parece',
+          'La pista falsa',
+          'Mirad quién estaba allí',
+          'Cuenta la verdad'
+        ]),
+        [
+          [hoy.acusador, acusa],
+          [H, J.rellena(t, { V: hoy.victima, Q: Q || hoy.acusador, H })],
+          [hoy.acusador, J.sinRepetir(Contenido.fueraDeLista)]
+        ]
+      );
     }
     // 2. Quién tenía motivos: las señales de la tarde, cara a cara
     const con = hoy.senales.filter(o => o.V === hoy.victima && hoy.presentes.includes(o.K));
@@ -52,12 +66,20 @@ Motor.parte(J => {
       con.forEach(o => J.estadisticas[o.K.id].acusado++);
       yield J.conversacion(
         'rojo',
-        'Tenían un motivo',
+        J.sinRepetir([
+          'Tenían un motivo',
+          '¿Quién ganaba algo?',
+          'Nadie está limpio',
+          'Motivos sobre la mesa',
+          'Todos miran a tres personas',
+          'Preguntas incómodas',
+          'Hora de dar la cara'
+        ]),
         J.azar
           .mez(con)
           .map(o => [
             o.K,
-            J.rellena(J.azar.de(Contenido.senales[o.t].dice), { K: o.K, V: o.V, X: o.X || o.C || o.V, C: o.C || o.V })
+            J.rellena(J.sinRepetir(Contenido.senales[o.t].dice), { K: o.K, V: o.V, X: o.X || o.C || o.V, C: o.C || o.V })
           ])
       );
     }
@@ -137,7 +159,7 @@ Motor.parte(J => {
       vistos = new Set(),
       habla = J.azar.mez(hoy.inocentes.filter(c => c !== hoy.condenado));
     if (!habla.length) habla.push(hoy.inocentes[0] || hoy.acusador);
-    if (hoy.bien && !J.grano)
+    if (hoy.bien && !J.grano && !hoy.pistas.some(p => p.corto))
       for (let i = 0; i < rz.length; i++) {
         const t = rz[i];
         t.elim.forEach(x => vistos.add(x));
@@ -182,26 +204,44 @@ Motor.parte(J => {
         hoy.presentes.filter(c => c !== hoy.acusaFinal && c !== hoy.culpable),
         4
       )[0];
-    yield J.conversacion('rojo', 'La acusación final', [
+    // Lo que han dicho el cuerpo y la última prueba, junto
+    const cu = hoy.pistas.filter(p => p.cuerpo && p.corto).map(p => p.corto),
+      ul = hoy.pistas.filter(p => p.enig && p.fr).slice(-1)[0],
+      robot = cu.length
+        ? `«Buscamos a alguien así: ${cu.join(', ')}.${ul ? ` Y ${ul.fr.replace(/«/g, '“').replace(/»/g, '”')}.` : ''} Solo encaja ${J.nombre(hoy.condenado)}». `
+        : '';
+    yield J.conversacion(
+      'rojo',
+      J.sinRepetir([
+        'La acusación final',
+        'Ya está claro',
+        'Todo encaja',
+        'Solo queda un nombre',
+        'Señala con el dedo',
+        'El retrato completo'
+      ]),
       [
-        hoy.acusaFinal,
-        (J.grano && hoy.bien && rz.length
-          ? `«${alta1(rz[rz.length - 1].fr)
-              .replace(/«/g, '“')
-              .replace(/»/g, '”')}». Señala a ${J.nombre(hoy.condenado)}. `
-          : `Señala a ${J.nombre(hoy.condenado)}. `) + J.rellena(J.frase(hoy.acusaFinal, 'a'), { H: hoy.condenado })
-      ],
-      [hoy.condenado, J.rellena(J.frase(hoy.condenado, 'n'), { K: hoy.condenado })],
-      leal && J.azar.si(0.7)
-        ? [
-            leal,
-            J.azar.de([
-              `«¡He sido yo! ¡Dejad en paz a ${J.nombre(hoy.condenado)}!». No sabe ni qué arma se usó.`,
-              `«¡No le toquéis! ¡Que os equivocáis!». Le tiembla la voz en la última palabra.`
-            ])
-          ]
-        : null
-    ]);
+        [
+          hoy.acusaFinal,
+          (hoy.bien && robot ? robot : `Señala a ${J.nombre(hoy.condenado)}. `) +
+            J.rellena(J.frase(hoy.acusaFinal, 'a'), { H: hoy.condenado })
+        ],
+        [hoy.condenado, J.rellena(J.frase(hoy.condenado, 'n'), { K: hoy.condenado })],
+        leal && J.azar.si(0.7)
+          ? [
+              leal,
+              J.azar.de([
+                `«¡He sido yo! ¡Dejad en paz a ${J.nombre(hoy.condenado)}!». No sabe ni qué arma se usó.`,
+                `«¡No le toquéis! ¡Que os equivocáis!». Le tiembla la voz en la última palabra.`,
+                `«Si es ${J.nombre(hoy.condenado)}, me voy yo también». Nadie le contesta.`,
+                `«Estuvo conmigo». Todo el mundo sabe que miente.`,
+                `«Miradle a la cara y decidme que es un monstruo».`,
+                `«Repetid las pruebas. Otra vez. Desde el principio».`
+              ])
+            ]
+          : null
+      ]
+    );
     const vot = {};
     hoy.presentes.forEach(v => {
       let x = hoy.condenado;
@@ -337,7 +377,7 @@ Motor.parte(J => {
       J.muere(hoy.condenado, 'juicio', hoy.culpable);
       J.otrasMuertes.push({ id: hoy.condenado.id, cap: J.capitulo, t: 'Pagó por un crimen que no cometió' });
       yield J.lamina('castigo', 'negro', cs[0], cs[1], { who: [hoy.condenado] });
-      yield* J.reacciona(hoy.condenado, 'inocente');
+      hoy.extra = [...J.reacciona(hoy.condenado, 'inocente')];
       yield J.lamina('escena', 'rojo', Contenido.casoAbierto[0][0], Contenido.casoAbierto[0][1], { campano: 1 });
       hoy.culpable.impune = J.capitulo;
       J.sinResolver.push(hoy.ficha);
@@ -363,7 +403,8 @@ Motor.parte(J => {
         );
         const x = J.papeles.length > 1 ? J.papeles.shift() : null,
           p =
-            J.pistaDelCerebro(hoy.culpable) || (x && J.lamina('archivo', 'papel', x[0], x[1], { who: [hoy.culpable], lore: 1 }));
+            J.pistaDelCerebro(hoy.culpable) ||
+            (x && J.lamina('archivo', 'papel', x[0], J.rellena(x[1], { A: hoy.culpable }), { who: [hoy.culpable], lore: 1 }));
         if (p) yield p;
       }
       // El crimen se cuenta una sola vez, aquí
@@ -379,9 +420,12 @@ Motor.parte(J => {
       hoy.ficha.cast = cs[0];
       J.muere(hoy.culpable, 'castigo');
       yield J.lamina('castigo', 'negro', cs[0], cs[1], { who: [hoy.culpable] });
-      yield* J.reacciona(hoy.culpable, 'culpable');
+      hoy.extra = [...J.reacciona(hoy.culpable, 'culpable')];
     }
-    yield* J.destapaLazos(J.clase.filter(c => c.fin && c.fin[1] === J.capitulo && c !== J.cerebro));
+    // Lo que deja cada muerte: en «Al grano», solo lo más importante
+    hoy.extra.push(...J.destapaLazos(J.clase.filter(c => c.fin && c.fin[1] === J.capitulo && c !== J.cerebro)));
+    if (J.grano && hoy.extra.length > 1) hoy.extra = [hoy.extra.find(e => e.fondo) || hoy.extra[0]];
+    yield* hoy.extra;
     for (const c0 of [...J.sinResolver])
       if (J.clase[c0.K].fin && c0 !== hoy.ficha) yield J.destapaCaso(c0, 'Un caso cerrado tarde');
     for (const t of J.topos)
@@ -402,11 +446,11 @@ Motor.parte(J => {
     if (hoy.curio && !J.grano)
       yield J.lamina('curios', 'papel', hoy.curio[0], hoy.curio[1], { items: hoy.curio[2].map(([i, t]) => [i, J.pule(t)]) });
     yield* J.relevo();
-    const l = J.queHaCambiado(hoy);
-    if (l.some(x => x.who.length))
-      yield J.lamina('parte', 'papel', `Quedan ${J.vivos().length}`, `Lo que ha cambiado en el capítulo ${J.capitulo}`, {
-        filasP: l.map(x => ({ ...x, t: J.sinNegrita(J.pule(x.t)) }))
-      });
-    if (!J.grano && J.capitulo % 2) yield J.lamina('mapa', 'papel', 'Quién con quién', `Fin del capítulo ${J.capitulo}.`);
+    J.anuda(); // quien ha perdido a su gente se acerca a otra
+    yield J.lamina('mapa', 'papel', `Quedan ${J.vivos().length}`, `Así están las cosas al final del capítulo ${J.capitulo}`, {
+      filasP: J.queHaCambiado(hoy)
+        .slice(0, 3)
+        .map(x => ({ ...x, t: J.sinNegrita(J.pule(x.t)) }))
+    });
   };
 });

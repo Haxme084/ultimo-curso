@@ -78,13 +78,13 @@ function dibujaCuaderno(e, espera) {
     final = e.cap && laminas.some((x, i) => i <= R.i && x.title === 'Capítulo final'),
     vis = laminas.slice(0, R.i + 1);
   const caso = vis.filter(x => x.cap === e.cap && (x.pista || x.t === 'tarde')),
-    negras = vis.filter(x => x.cerebro && x.t === 'pista');
+    negras = vis.filter(x => (x.cerebro && x.t === 'pista') || x.negra);
   $('cu').classList.toggle('ac', espera);
   $('pq').hidden = true;
   $('pi').hidden = $('fi').hidden = false;
   $('cuT').textContent = espera ? 'Te toca acusar' : 'Cuaderno';
   $('cuI').textContent = espera
-    ? 'Compara las pistas con cada ficha: número de lista, carácter y costumbres también cuentan. Las coartadas y los registros son ciertos; los objetos olvidados y los rumores pueden ser una trampa.'
+    ? 'Compara las pistas con cada ficha: mano, calzado, colonia, costumbres y aptitudes. Lo que dice el cuerpo es cierto; lo que señala a alguien con nombre puede ser una trampa.'
     : caso.length || negras.length
       ? 'Tacha a quien no encaje con las pistas.'
       : 'Aquí se apuntan las pistas y las fichas de quienes siguen con vida.';
@@ -92,7 +92,10 @@ function dibujaCuaderno(e, espera) {
     ...(final ? [] : caso.filter(x => x.t === 'tarde')).flatMap(x =>
       x.rows.map(([i, t]) => crea('li', { className: 'vi', textContent: `Esa tarde, ${clase[i].name}: ${limpio(t)}` }))
     ),
-    ...(final ? [] : caso.filter(x => x.t !== 'tarde')).map(x =>
+    ...(final ? [] : caso.filter(x => x.hall)).flatMap(x =>
+      x.hall.map(h => crea('li', {}, crea('b', { textContent: h[0] + ': ' }), limpio(h[1])))
+    ),
+    ...(final ? [] : caso.filter(x => x.t !== 'tarde' && !x.hall)).map(x =>
       crea('li', {
         textContent: x.lineas
           ? `${limpio(x.text)} ${x.lineas.map(([i, t]) => `${clase[i].name}: ${limpio(t)}`).join(' ')}`
@@ -102,7 +105,8 @@ function dibujaCuaderno(e, espera) {
     ...negras.map(x =>
       crea('li', {
         className: 'ne',
-        textContent: 'Sobre el cerebro: ' + limpio(x.text).replace(' No es de este caso: es del cerebro del juego.', '')
+        textContent:
+          'Sobre el cerebro: ' + (x.negra || limpio(x.text).replace(' No es de este caso: es del cerebro del juego.', ''))
       })
     )
   );
@@ -163,6 +167,7 @@ function dibujaCuaderno(e, espera) {
           ...(p.marcas || []).map(m => crea('span', { textContent: m.t, style: 'color:#b8260f;font-weight:700' })),
           crea('span', {
             textContent: [
+              estado.run.cfg.edades === false ? '' : `${p.edad} años`,
               `nº ${p.num}`,
               forma(Contenido.caracteres[p.pers].nombre, p.g).toLowerCase(),
               ...clase.usa.map(k => RASGOS[k].f(p[k])),

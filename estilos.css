@@ -1065,3 +1065,21 @@ body.jg {
 #pi .vi {
   list-style: square;
 }
+.al .ed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 15px;
+}
+.al .ed input {
+  width: 72px;
+  min-height: 40px;
+}
+#barra strong {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}

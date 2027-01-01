@@ -75,7 +75,7 @@ Motor.parte(J => {
       .sort((a, b) => (a[1].t === 'amigo') - (b[1].t === 'amigo'));
     let k = 0;
     for (const [c, p] of l) {
-      if (k || (J.grano && p.t === 'amigo')) break;
+      if (k || J.grano) break;
       k++;
       const B = J.amigos(c, J.vivos(), 0)[0] || J.azar.de(J.vivos().filter(z => z !== c));
       J.sumaAfinidad(c, B, 0.5);
@@ -238,7 +238,20 @@ Motor.parte(J => {
         ];
     }
     if (J.grano && l1.length > 2) l1.length = 3;
-    yield J.conversacion('negro', J.azar.de(['El derrumbe', 'Se acabó fingir', 'Habla por fin', 'Lo que queda debajo']), l1);
+    yield J.conversacion(
+      'negro',
+      J.sinRepetir([
+        'El derrumbe',
+        'Se acabó fingir',
+        'Habla por fin',
+        'Lo que queda debajo',
+        'Ya no lo niega',
+        'Baja la cabeza',
+        'La verdad, tarde',
+        'Lo suelta todo'
+      ]),
+      l1
+    );
     const l2 = [];
     if (J.grano && !(amK && J.relacion(amK, K).p) && !C) return;
     if (C)

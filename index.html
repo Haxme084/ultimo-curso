@@ -15,7 +15,8 @@
 <div id="cast"></div></section>
 <section id="prev" class="band"><h2>Ya se conocían</h2><p style="margin-top:8px">Relaciones de antes del juego. Pon las que quieras o deja que salgan unas pocas al azar.</p><label for="oPre" style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700"><input id="oPre" type="checkbox" style="width:26px;height:26px;min-height:0;accent-color:#b8260f">Añadir unas pocas al azar</label><div id="pvs"></div><button id="bPre" style="margin-top:12px">Añadir una relación</button></section>
 <section id="opc" class="band"><h2>Las normas del curso</h2><div id="og">
-<label for="oNom">Nombre de la academia<input id="oNom" maxlength="34"></label>
+<label for="oMap">Mapa<select id="oMap"></select><small id="oMapT"></small></label>
+<label for="oNom">Nombre del sitio<input id="oNom" maxlength="34" placeholder="El del mapa"></label>
 <label for="oCer">Cerebro del juego<select id="oCer"></select><small>Con «al azar», ni tú sabrás quién es.</small></label>
 <label for="oGui">Plan de la partida<select id="oGui"></select><small id="oGuiT"></small></label>
 <label for="oDir">Director<select id="oDir"></select><small id="oDirT"></small></label>
@@ -29,6 +30,7 @@
 <label for="oFor">Formato de las imágenes<select id="oFor"><option value="auto">Según la pantalla</option><option value="h">Horizontal</option><option value="v">Vertical, para el móvil</option></select></label>
 <label class="ck" for="oTal"><input id="oTal" type="checkbox">Talentos definitivos<small>Cada cual con su escena y su castigo. Las ventajas van aparte, en las aptitudes.</small></label>
 <label class="ck" for="oDec" id="lDec"><input id="oDec" type="checkbox">Mi voto decide el juicio<small>Si acusas mal, condenan a quien tú digas.</small></label>
+<label class="ck" for="oEda"><input id="oEda" type="checkbox">Las edades importan<small>Un jefe y su becario, por ejemplo, solo salen si hay bastante diferencia de edad.</small></label>
 <label class="ck" for="oTop"><input id="oTop" type="checkbox">Hay un topo<small>Hay diez tipos y no siempre sale.</small></label>
 <label class="ck" for="oGir"><input id="oGir" type="checkbox">Giros<small>Caracteres y talentos que cambian, muertos con sorpresas, noches raras.</small></label>
 <label class="ck" for="oAni"><input id="oAni" type="checkbox">Animaciones<small>Entradas, chispas y sacudidas. Quítalas si tu móvil va justo.</small></label>
@@ -64,6 +66,8 @@
 <script src="contenido/directores.js"></script>
 <script src="contenido/giros.js"></script>
 <script src="contenido/decisiones.js"></script>
+<script src="contenido/mapas.js"></script>
+<script src="contenido/autopsia.js"></script>
 <script src="motor/0-base.js"></script>
 <script src="motor/1-inicio.js"></script>
 <script src="motor/2-relaciones.js"></script>
@@ -72,9 +76,11 @@
 <script src="motor/5-historias.js"></script>
 <script src="motor/5-protagonista.js"></script>
 <script src="motor/5-marcas.js"></script>
+<script src="motor/5-mapa.js"></script>
 <script src="motor/6-prologo.js"></script>
 <script src="motor/7-capitulo.js"></script>
 <script src="motor/7-vida-diaria.js"></script>
+<script src="motor/7-ratos.js"></script>
 <script src="motor/7-giros.js"></script>
 <script src="motor/7-decisiones.js"></script>
 <script src="motor/8-crimen.js"></script>

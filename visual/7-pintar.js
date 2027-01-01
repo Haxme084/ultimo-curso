@@ -13,6 +13,7 @@
       cv.height = Math.round(hh * esc);
     }
     Lamina.estado = e.estado;
+    Lamina.protagonista = e.pro;
     const c = cv.getContext('2d');
     c.setTransform(esc, 0, 0, esc, 0, 0);
     c.textBaseline = 'alphabetic';
@@ -26,7 +27,7 @@
       return false;
     }
     Lamina.fondo(c, e);
-    const k = (e.fines || e.cand || e.g || (/luces|mapa/.test(e.t) ? Lamina.clase : e.who) || []).length;
+    const k = (e.fines || e.cand || e.g || e.ratos || e.gente || (/luces|mapa/.test(e.t) ? Lamina.clase : e.who) || []).length;
     Lamina.animacion = ms === undefined ? null : { ms, i: 0, paso: Math.max(16, Math.min(105, 1100 / (k * 2 + 4))), vivo: false };
     try {
       ((Lamina.enVertical && Lamina.vertical[e.t]) || Lamina.horizontal[e.t])(c, e);

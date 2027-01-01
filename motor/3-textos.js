@@ -30,14 +30,30 @@ Motor.parte(J => {
   };
   J.quedaAlguno = l => l.some(x => !J.yaUsados.has(x));
   J.estadisticas = J.clase.map(() => ({ pistas: 0, acusado: 0 }));
+  // Los textos dicen «la academia»: en otro mapa se cambia por su nombre
+  const aqui = s => {
+    const { lugar, g } = J.mapa,
+      fem = g === 'a';
+    if (lugar === 'la academia' || !/academia/i.test(s)) return s;
+    return s
+      .replace(/toda la academia/g, `${fem ? 'toda' : 'todo'} ${lugar}`)
+      .replace(
+        /(otra|esta) academia/g,
+        (z, x) => (fem ? x : x === 'otra' ? 'otro' : 'este') + ' ' + lugar.split(' ').slice(1).join(' ')
+      )
+      .replace(/la academia/g, lugar)
+      .replace(/La academia/g, alta1(lugar));
+  };
   J.pule = s =>
-    s
+    aqui(s)
       .replace(/Campano(?!rio)/g, J.director.nombre)
       .replace(/ y (?=\**(?:[IÍií]|[Hh][ií](?![eé])))/g, ' e ')
       .replace(/(^|\s)de el /g, '$1del ')
       .replace(/(^|\s)a el /g, '$1al ')
       .replace(/([^.](?:[.?!]|\.»)) ([a-záéíóú])/g, (z, a, b) => a + ' ' + b.toUpperCase());
   J.lamina = (t, ph, title, text, o = {}) => {
+    const pt = (title + ' ' + text).toLowerCase(),
+      z = o.zona || (J.mapa.zonas.find(z => pt.includes(z.n.replace(/^(el|la|los|las) /, '').toLowerCase())) || {}).n;
     const e = {
       t,
       ph,
@@ -46,6 +62,7 @@ Motor.parte(J => {
       cap: J.capitulo,
       capT: J.tituloCapitulo,
       dir: J.directorId,
+      dec: z && ph !== 'rojo' ? J.mapa.zonas.find(x => x.n === z).d : undefined,
       estado: J.clase.map(c => (c.fin ? c.fin[0] : '')),
       rel: J.copiaRelaciones(),
       mut: J.cambios,

@@ -3,8 +3,18 @@ Motor.parte(J => {
   Object.assign(J, { avanzaArco: avanza });
 
   // ---------- Lo que ya había y los arcos
+  // ¿Encaja esta relación con estas edades? Ver el principio de contenido/relaciones.js
+  const encaja = (e, ...p) => {
+    if (!e || !J.edades) return true;
+    const l = p.map(c => c.edad),
+      mn = Math.min(...l),
+      mx = Math.max(...l),
+      d = mx - mn;
+    return mn >= (e.min || 0) && mx >= (e.mayor || 0) && d >= (e.dif || 0) && d <= (e.max ?? 99);
+  };
   const ponPrevia = (a, b, d) => {
     if (!a || !b || a === b || J.relacion(a, b).a) return;
+    if (J.edades && b.edad > a.edad) [a, b] = [b, a]; // {A} es la persona mayor
     const o = J.relacionNueva(a, b);
     o.v = d.afinidad;
     o.a = d.que;
@@ -19,7 +29,12 @@ Motor.parte(J => {
       k = J.guion === 'rencillas' ? Math.min(4, Math.floor(J.total / 3)) : J.total >= 14 ? 2 : 1;
     for (let i = 0; i < k; i++) {
       const l = Contenido.previas.filter(
-        d => (J.romance || !d.romance) && !J.previas.some(p => p[2] === d) && (J.guion !== 'rencillas' || d.afinidad < 2)
+        d =>
+          (J.romance || !d.romance) &&
+          m[i * 2 + 1] &&
+          encaja(d.edad, m[i * 2], m[i * 2 + 1]) &&
+          !J.previas.some(p => p[2] === d) &&
+          (J.guion !== 'rencillas' || d.afinidad < 2)
       );
       if (l.length) ponPrevia(m[i * 2], m[i * 2 + 1], J.azar.de(l));
     }
@@ -49,15 +64,16 @@ Motor.parte(J => {
   J.empenos = [];
   {
     const us = J.azar
-        .mez(Contenido.empenos)
+        .mez(Contenido.empenos.filter(e => !e.edad || !J.edades || J.clase.some(c => encaja(e.edad, c))))
         .sort((a, b) => J.vistasAntes.has(huella('emp' + a.id)) - J.vistasAntes.has(huella('emp' + b.id))),
       g = J.azar.mez(J.clase.filter(c => c !== J.cerebro && !J.topos.some(t => t.c === c)));
     for (let i = 0; i < (J.grano ? 2 : 3) && g[i]; i++) {
-      const a = g[i],
-        b = J.azar.peso(
-          J.clase.filter(c => c !== a),
-          c => 1 + Math.max(0, J.afinidad(a, c))
-        );
+      const a = g.find(c => !J.empenos.some(z => z.A === c) && encaja(us[i] && us[i].edad, c));
+      if (!a || !us[i]) continue;
+      const b = J.azar.peso(
+        J.clase.filter(c => c !== a),
+        c => 1 + Math.max(0, J.afinidad(a, c))
+      );
       J.empenos.push({ A: a, B: b, k: us[i], st: 0 });
       J.escenasUsadas.push(huella('emp' + us[i].id));
     }
